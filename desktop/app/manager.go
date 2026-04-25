@@ -7,7 +7,6 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/emersion/go-autostart"
 	"github.com/otiai10/copy"
 	"github.com/wailsapp/wails/v2/pkg/options"
 	"github.com/wailsapp/wails/v2/pkg/runtime"
@@ -20,7 +19,7 @@ var (
 	mgr          *manager.Manager
 	ctx          context.Context
 	kbsDir       string
-	autoStartApp *autostart.App
+	autoStartApp AutoStarter
 )
 
 func Init(c context.Context) error {
@@ -75,16 +74,12 @@ func Init(c context.Context) error {
 		panic(err)
 	}
 
-	autoStartApp = &autostart.App{
-		Name:        "Keyboard Sounds Pro",
-		DisplayName: "Keyboard Sounds Pro",
-		Exec:        []string{appPath},
-	}
+	autoStartApp = newPlatformAutoStarter(appPath)
 
 	return nil
 }
 
-func GetAutoStartApp() *autostart.App {
+func GetAutoStartApp() AutoStarter {
 	return autoStartApp
 }
 
