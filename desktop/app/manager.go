@@ -34,7 +34,8 @@ func Init(c context.Context) error {
 	if runtime.Environment(ctx).BuildType != "dev" {
 		err = seedProfiles()
 		if err != nil {
-			panic(err)
+			// Running the raw binary without bundled assets should not crash startup.
+			slog.Warn("Failed to seed bundled profiles", "error", err)
 		}
 	} else {
 		slog.Info("Dev mode, skipping profile seeding")
@@ -95,7 +96,7 @@ func OnSecondInstanceLaunched(data options.SecondInstanceData) {
 func seedProfiles() error {
 	exePath, err := os.Executable()
 	if err != nil {
-		panic(err)
+		return fmt.Errorf("failed to get executable path: %w", err)
 	}
 
 	installDir := filepath.Dir(exePath)
