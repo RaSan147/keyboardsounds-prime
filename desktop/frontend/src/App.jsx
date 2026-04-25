@@ -21,6 +21,7 @@ import './App.css';
 const profileToDisplay = (profile) => profile ?? 'None';
 // Convert "None" to null for backend
 const displayToProfile = (display) => display === 'None' ? null : display;
+const generateRandomSeed = () => Math.floor(Math.random() * 4294967295);
 
 function App() {
   // Navigation state
@@ -316,6 +317,8 @@ function App() {
   const [audioInputMethod, setAudioInputMethod] = useState('keyboard');
   const [pitchShiftEnabled, setPitchShiftEnabledState] = useState(false);
   const [pitchRange, setPitchRangeState] = useState([-3, 3]);
+  const [pitchPersistentRandomEnabled, setPitchPersistentRandomEnabledState] = useState(false);
+  const [pitchPersistentRandomSeed, setPitchPersistentRandomSeedState] = useState(generateRandomSeed);
   const [equalizerEnabled, setEqualizerEnabledState] = useState(false);
   const [equalizerBands, setEqualizerBandsState] = useState([...defaultEqualizerBands]);
   const [panEnabled, setPanEnabledState] = useState(false);
@@ -325,6 +328,7 @@ function App() {
   // Audio effects state - Mouse
   const [pitchShiftEnabledMouse, setPitchShiftEnabledMouseState] = useState(false);
   const [pitchRangeMouse, setPitchRangeMouseState] = useState([-3, 3]);
+  const [pitchPersistentRandomEnabledMouse, setPitchPersistentRandomEnabledMouseState] = useState(false);
   const [equalizerEnabledMouse, setEqualizerEnabledMouseState] = useState(false);
   const [equalizerBandsMouse, setEqualizerBandsMouseState] = useState([...defaultEqualizerBands]);
   const [panEnabledMouse, setPanEnabledMouseState] = useState(false);
@@ -366,6 +370,9 @@ function App() {
         // Keyboard pitch shift
         setPitchShiftEnabledState(state.keyboardPitchShift.enabled);
         setPitchRangeState([state.keyboardPitchShift.lower || -3, state.keyboardPitchShift.upper || 3]);
+        setPitchPersistentRandomEnabledState(Boolean(state.keyboardPitchShift.persistentRandom));
+        const sharedSeed = Number(state.keyboardPitchShift.seed) || Number(state.mousePitchShift.seed) || generateRandomSeed();
+        setPitchPersistentRandomSeedState(sharedSeed);
         
         // Keyboard pan
         setPanEnabledState(state.keyboardPan.enabled);
@@ -383,6 +390,7 @@ function App() {
         // Mouse pitch shift
         setPitchShiftEnabledMouseState(state.mousePitchShift.enabled);
         setPitchRangeMouseState([state.mousePitchShift.lower || -3, state.mousePitchShift.upper || 3]);
+        setPitchPersistentRandomEnabledMouseState(Boolean(state.mousePitchShift.persistentRandom));
         
         // Mouse pan
         setPanEnabledMouseState(state.mousePan.enabled);
@@ -403,20 +411,42 @@ function App() {
   const setPitchShiftEnabled = useCallback(async (enabled) => {
     setPitchShiftEnabledState(enabled);
     try {
-      await SetKeyboardPitchShift(enabled, pitchRange[0], pitchRange[1]);
+      await SetKeyboardPitchShift(enabled, pitchRange[0], pitchRange[1], pitchPersistentRandomEnabled, pitchPersistentRandomSeed);
     } catch (error) {
       console.error('Failed to set keyboard pitch shift:', error);
     }
-  }, [pitchRange]);
+  }, [pitchRange, pitchPersistentRandomEnabled, pitchPersistentRandomSeed]);
 
   const setPitchRange = useCallback(async (range) => {
     setPitchRangeState(range);
     try {
-      await SetKeyboardPitchShift(pitchShiftEnabled, range[0], range[1]);
+      await SetKeyboardPitchShift(pitchShiftEnabled, range[0], range[1], pitchPersistentRandomEnabled, pitchPersistentRandomSeed);
     } catch (error) {
       console.error('Failed to set keyboard pitch range:', error);
     }
-  }, [pitchShiftEnabled]);
+  }, [pitchShiftEnabled, pitchPersistentRandomEnabled, pitchPersistentRandomSeed]);
+
+  const setPitchPersistentRandomEnabled = useCallback(async (enabled) => {
+    setPitchPersistentRandomEnabledState(enabled);
+    try {
+      await SetKeyboardPitchShift(pitchShiftEnabled, pitchRange[0], pitchRange[1], enabled, pitchPersistentRandomSeed);
+    } catch (error) {
+      console.error('Failed to set keyboard persistent random pitch:', error);
+    }
+  }, [pitchShiftEnabled, pitchRange, pitchPersistentRandomSeed]);
+
+  const regeneratePitchPersistentRandomSeed = useCallback(async () => {
+    const newSeed = generateRandomSeed();
+    setPitchPersistentRandomSeedState(newSeed);
+    try {
+      await Promise.all([
+        SetKeyboardPitchShift(pitchShiftEnabled, pitchRange[0], pitchRange[1], pitchPersistentRandomEnabled, newSeed),
+        SetMousePitchShift(pitchShiftEnabledMouse, pitchRangeMouse[0], pitchRangeMouse[1], pitchPersistentRandomEnabledMouse, newSeed),
+      ]);
+    } catch (error) {
+      console.error('Failed to regenerate shared pitch seed:', error);
+    }
+  }, [pitchShiftEnabled, pitchRange, pitchPersistentRandomEnabled, pitchShiftEnabledMouse, pitchRangeMouse, pitchPersistentRandomEnabledMouse]);
 
   // Keyboard pan handlers
   const setPanEnabled = useCallback(async (enabled) => {
@@ -472,20 +502,29 @@ function App() {
   const setPitchShiftEnabledMouse = useCallback(async (enabled) => {
     setPitchShiftEnabledMouseState(enabled);
     try {
-      await SetMousePitchShift(enabled, pitchRangeMouse[0], pitchRangeMouse[1]);
+      await SetMousePitchShift(enabled, pitchRangeMouse[0], pitchRangeMouse[1], pitchPersistentRandomEnabledMouse, pitchPersistentRandomSeed);
     } catch (error) {
       console.error('Failed to set mouse pitch shift:', error);
     }
-  }, [pitchRangeMouse]);
+  }, [pitchRangeMouse, pitchPersistentRandomEnabledMouse, pitchPersistentRandomSeed]);
 
   const setPitchRangeMouse = useCallback(async (range) => {
     setPitchRangeMouseState(range);
     try {
-      await SetMousePitchShift(pitchShiftEnabledMouse, range[0], range[1]);
+      await SetMousePitchShift(pitchShiftEnabledMouse, range[0], range[1], pitchPersistentRandomEnabledMouse, pitchPersistentRandomSeed);
     } catch (error) {
       console.error('Failed to set mouse pitch range:', error);
     }
-  }, [pitchShiftEnabledMouse]);
+  }, [pitchShiftEnabledMouse, pitchPersistentRandomEnabledMouse, pitchPersistentRandomSeed]);
+
+  const setPitchPersistentRandomEnabledMouse = useCallback(async (enabled) => {
+    setPitchPersistentRandomEnabledMouseState(enabled);
+    try {
+      await SetMousePitchShift(pitchShiftEnabledMouse, pitchRangeMouse[0], pitchRangeMouse[1], enabled, pitchPersistentRandomSeed);
+    } catch (error) {
+      console.error('Failed to set mouse persistent random pitch:', error);
+    }
+  }, [pitchShiftEnabledMouse, pitchRangeMouse, pitchPersistentRandomSeed]);
 
   // Mouse pan handler
   const setPanEnabledMouse = useCallback(async (enabled) => {
@@ -712,6 +751,10 @@ function App() {
             setPitchShiftEnabled={setPitchShiftEnabled}
             pitchRange={pitchRange}
             setPitchRange={setPitchRange}
+            pitchPersistentRandomEnabled={pitchPersistentRandomEnabled}
+            setPitchPersistentRandomEnabled={setPitchPersistentRandomEnabled}
+            pitchPersistentRandomSeed={pitchPersistentRandomSeed}
+            regeneratePitchPersistentRandomSeed={regeneratePitchPersistentRandomSeed}
             equalizerEnabled={equalizerEnabled}
             setEqualizerEnabled={setEqualizerEnabled}
             equalizerBands={equalizerBands}
@@ -720,6 +763,8 @@ function App() {
             setPitchShiftEnabledMouse={setPitchShiftEnabledMouse}
             pitchRangeMouse={pitchRangeMouse}
             setPitchRangeMouse={setPitchRangeMouse}
+            pitchPersistentRandomEnabledMouse={pitchPersistentRandomEnabledMouse}
+            setPitchPersistentRandomEnabledMouse={setPitchPersistentRandomEnabledMouse}
             equalizerEnabledMouse={equalizerEnabledMouse}
             setEqualizerEnabledMouse={setEqualizerEnabledMouse}
             equalizerBandsMouse={equalizerBandsMouse}

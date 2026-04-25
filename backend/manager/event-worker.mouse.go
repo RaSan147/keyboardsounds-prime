@@ -66,7 +66,15 @@ func (m *Manager) shouldPlayMouse() bool {
 //
 // Before playing the audio, this function applies any configured audio effects and volume to the audio.
 func (m *Manager) playAudioForButtonEvent(e listenertypes.ButtonEvent) {
-	sound, err := m.getAudioForButtonEvent(e)
+	m.mousePitchShiftConfig.Lock.RLock()
+	pitchShiftEnabled := m.mousePitchShiftConfig.Enabled
+	pitchLower := m.mousePitchShiftConfig.Lower
+	pitchUpper := m.mousePitchShiftConfig.Upper
+	pitchPersistentRandom := m.mousePitchShiftConfig.PersistentRandom
+	pitchSeed := m.mousePitchShiftConfig.Seed
+	m.mousePitchShiftConfig.Lock.RUnlock()
+
+	sound, err := m.getAudioForButtonEvent(e, pitchPersistentRandom, pitchSeed)
 	if err != nil {
 		slog.Error("failed to get audio for button event", "error", err)
 		return
@@ -79,12 +87,21 @@ func (m *Manager) playAudioForButtonEvent(e listenertypes.ButtonEvent) {
 	fx := audio.EffectsConfig{}
 
 	// Apply pitch shift effect
-	m.mousePitchShiftConfig.Lock.RLock()
-	pitchShiftEnabled := m.mousePitchShiftConfig.Enabled
-	fx.Pitch = lo.Ternary(pitchShiftEnabled, &audio.PitchConfig{
-		SemitoneRange: [2]float64{m.mousePitchShiftConfig.Lower, m.mousePitchShiftConfig.Upper},
-	}, nil)
-	m.mousePitchShiftConfig.Lock.RUnlock()
+	if pitchShiftEnabled {
+		pitchCfg := &audio.PitchConfig{
+			SemitoneRange: [2]float64{pitchLower, pitchUpper},
+		}
+		if pitchPersistentRandom {
+			st := deterministicFloatInRange(
+				pitchSeed,
+				fmt.Sprintf("mouse-pitch:%s", strings.ToLower(string(e.Button))),
+				pitchLower,
+				pitchUpper,
+			)
+			pitchCfg.FixedSemitone = &st
+		}
+		fx.Pitch = pitchCfg
+	}
 
 	// Apply pan effect
 	m.mousePanConfig.Lock.RLock()
@@ -124,7 +141,7 @@ func (m *Manager) playAudioForButtonEvent(e listenertypes.ButtonEvent) {
 // 1. If the button is in the m.mouseProfile.Buttons.Other map, the audio file is chosen from the map.
 // 2. If the button is not in the m.mouseProfile.Buttons.Other map, the default audio file is chosen.
 // 3. If there are no audio files in the m.mouseProfile.Buttons.Other map or m.mouseProfile.Buttons.Default is not set, an error is returned.
-func (m *Manager) getAudioForButtonEvent(event listenertypes.ButtonEvent) (*audio.Audio, error) {
+func (m *Manager) getAudioForButtonEvent(event listenertypes.ButtonEvent, persistentRandom bool, seed uint64) (*audio.Audio, error) {
 	m.mouseProfileLock.RLock()
 	defer m.mouseProfileLock.RUnlock()
 
@@ -133,6 +150,11 @@ func (m *Manager) getAudioForButtonEvent(event listenertypes.ButtonEvent) (*audi
 	}
 
 	var sourceID string
+	randomScope := fmt.Sprintf(
+		"mouse-source:%s:%s",
+		m.mouseProfile.Details.Name,
+		strings.ToLower(string(event.Button)),
+	)
 
 	if len(m.mouseProfile.Sources) < 1 {
 		return nil, fmt.Errorf("no sources found for mouse profile")
@@ -153,9 +175,11 @@ func (m *Manager) getAudioForButtonEvent(event listenertypes.ButtonEvent) (*audi
 			case string: // Single source ID
 				sourceID = sourceValue
 			case []any: // Multiple source IDs, pick a random one.
-				sourceID = sourceValue[rand.Intn(len(sourceValue))].(string)
+				index := chooseIndex(len(sourceValue), persistentRandom, seed, randomScope+":other-any")
+				sourceID = sourceValue[index].(string)
 			case []string: // Multiple source IDs, pick a random one.
-				sourceID = sourceValue[rand.Intn(len(sourceValue))]
+				index := chooseIndex(len(sourceValue), persistentRandom, seed, randomScope+":other")
+				sourceID = sourceValue[index]
 			default:
 				return nil, fmt.Errorf("invalid sound source value: %T", sourceValue)
 			}
@@ -170,7 +194,8 @@ func (m *Manager) getAudioForButtonEvent(event listenertypes.ButtonEvent) (*audi
 			sourceID = m.mouseProfile.Buttons.Default
 		} else {
 			// Use a random source.
-			sourceID = m.mouseProfile.Sources[rand.Intn(len(m.mouseProfile.Sources))].ID
+			index := chooseIndex(len(m.mouseProfile.Sources), persistentRandom, seed, randomScope+":fallback")
+			sourceID = m.mouseProfile.Sources[index].ID
 		}
 	}
 

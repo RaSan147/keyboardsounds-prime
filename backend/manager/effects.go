@@ -18,10 +18,12 @@ var (
 )
 
 type managerPitchShiftConfig struct {
-	Enabled bool
-	Lower   float64
-	Upper   float64
-	Lock    sync.RWMutex
+	Enabled          bool
+	Lower            float64
+	Upper            float64
+	PersistentRandom bool
+	Seed             uint64
+	Lock             sync.RWMutex
 }
 
 type managerPanConfig struct {
@@ -45,15 +47,17 @@ type managerDopplerConfig struct {
 
 // SetAudioPitchShift sets the pitch shift semi-tone value upper and lower bounds.
 // If either lower or upper is 0, pitch shift is disabled.
-func (m *Manager) SetKeyboardAudioPitchShift(enabled bool, lower, upper float64) {
+func (m *Manager) SetKeyboardAudioPitchShift(enabled bool, lower, upper float64, persistentRandom bool, seed uint64) {
 	m.keyboardPitchShiftConfig.Lock.Lock()
 	defer m.keyboardPitchShiftConfig.Lock.Unlock()
 
 	m.keyboardPitchShiftConfig.Lower = lower
 	m.keyboardPitchShiftConfig.Upper = upper
+	m.keyboardPitchShiftConfig.PersistentRandom = persistentRandom
+	m.keyboardPitchShiftConfig.Seed = seed
 	m.keyboardPitchShiftConfig.Enabled = enabled && lower != 0 && upper != 0
 
-	slog.Info("Set keyboard audio pitch shift", "enabled", enabled, "lower", lower, "upper", upper)
+	slog.Info("Set keyboard audio pitch shift", "enabled", enabled, "lower", lower, "upper", upper, "persistentRandom", persistentRandom, "seed", seed)
 }
 
 // SetKeyboardAudioPan sets the audio pan type and maximum number of contiguous horizontal keys in the keyboard.
@@ -91,15 +95,17 @@ func (m *Manager) SetKeyboardAudioDoppler(enabled bool, config audio.DopplerConf
 }
 
 // SetMouseAudioPitchShift sets the pitch shift semi-tone value upper and lower bounds.
-func (m *Manager) SetMouseAudioPitchShift(enabled bool, lower, upper float64) {
+func (m *Manager) SetMouseAudioPitchShift(enabled bool, lower, upper float64, persistentRandom bool, seed uint64) {
 	m.mousePitchShiftConfig.Lock.Lock()
 	defer m.mousePitchShiftConfig.Lock.Unlock()
 
 	m.mousePitchShiftConfig.Lower = lower
 	m.mousePitchShiftConfig.Upper = upper
+	m.mousePitchShiftConfig.PersistentRandom = persistentRandom
+	m.mousePitchShiftConfig.Seed = seed
 	m.mousePitchShiftConfig.Enabled = enabled && lower != 0 && upper != 0
 
-	slog.Info("Set mouse audio pitch shift", "enabled", enabled, "lower", lower, "upper", upper)
+	slog.Info("Set mouse audio pitch shift", "enabled", enabled, "lower", lower, "upper", upper, "persistentRandom", persistentRandom, "seed", seed)
 }
 
 // SetMouseAudioPan sets the audio pan type and maximum number of contiguous horizontal keys in the keyboard.
@@ -136,11 +142,11 @@ func (m *Manager) SetMouseAudioDoppler(enabled bool, config audio.DopplerConfig)
 }
 
 // GetKeyboardAudioPitchShift gets the pitch shift semi-tone value upper and lower bounds.
-func (m *Manager) GetKeyboardAudioPitchShift() (enabled bool, lower, upper float64) {
+func (m *Manager) GetKeyboardAudioPitchShift() (enabled bool, lower, upper float64, persistentRandom bool, seed uint64) {
 	m.keyboardPitchShiftConfig.Lock.RLock()
 	defer m.keyboardPitchShiftConfig.Lock.RUnlock()
 
-	return m.keyboardPitchShiftConfig.Enabled, m.keyboardPitchShiftConfig.Lower, m.keyboardPitchShiftConfig.Upper
+	return m.keyboardPitchShiftConfig.Enabled, m.keyboardPitchShiftConfig.Lower, m.keyboardPitchShiftConfig.Upper, m.keyboardPitchShiftConfig.PersistentRandom, m.keyboardPitchShiftConfig.Seed
 }
 
 // GetKeyboardAudioPan gets the audio pan type and maximum number of contiguous horizontal keys in the keyboard.
@@ -168,11 +174,11 @@ func (m *Manager) GetKeyboardAudioDoppler() (enabled bool, config *audio.Doppler
 }
 
 // GetMouseAudioPitchShift gets the pitch shift semi-tone value upper and lower bounds.
-func (m *Manager) GetMouseAudioPitchShift() (enabled bool, lower, upper float64) {
+func (m *Manager) GetMouseAudioPitchShift() (enabled bool, lower, upper float64, persistentRandom bool, seed uint64) {
 	m.mousePitchShiftConfig.Lock.RLock()
 	defer m.mousePitchShiftConfig.Lock.RUnlock()
 
-	return m.mousePitchShiftConfig.Enabled, m.mousePitchShiftConfig.Lower, m.mousePitchShiftConfig.Upper
+	return m.mousePitchShiftConfig.Enabled, m.mousePitchShiftConfig.Lower, m.mousePitchShiftConfig.Upper, m.mousePitchShiftConfig.PersistentRandom, m.mousePitchShiftConfig.Seed
 }
 
 // GetMouseAudioPan gets the audio pan type and maximum number of contiguous horizontal keys in the keyboard.

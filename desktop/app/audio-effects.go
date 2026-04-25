@@ -15,9 +15,11 @@ func NewAudioEffects() *AudioEffects {
 
 // PitchShiftState represents the current pitch shift settings
 type PitchShiftState struct {
-	Enabled bool    `json:"enabled"`
-	Lower   float64 `json:"lower"`
-	Upper   float64 `json:"upper"`
+	Enabled          bool    `json:"enabled"`
+	Lower            float64 `json:"lower"`
+	Upper            float64 `json:"upper"`
+	PersistentRandom bool    `json:"persistentRandom"`
+	Seed             uint64  `json:"seed"`
 }
 
 // PanState represents the current pan settings for keyboard
@@ -53,7 +55,7 @@ type AudioEffectsState struct {
 // GetState returns the complete audio effects state
 func (a *AudioEffects) GetState() AudioEffectsState {
 	// Keyboard pitch shift
-	kbPitchEnabled, kbPitchLower, kbPitchUpper := mgr.GetKeyboardAudioPitchShift()
+	kbPitchEnabled, kbPitchLower, kbPitchUpper, kbPitchPersistentRandom, kbPitchSeed := mgr.GetKeyboardAudioPitchShift()
 
 	// Keyboard pan
 	kbPanEnabled, kbPanType, kbPanMaxX := mgr.GetKeyboardAudioPan()
@@ -65,7 +67,7 @@ func (a *AudioEffects) GetState() AudioEffectsState {
 	}
 
 	// Mouse pitch shift
-	msPitchEnabled, msPitchLower, msPitchUpper := mgr.GetMouseAudioPitchShift()
+	msPitchEnabled, msPitchLower, msPitchUpper, msPitchPersistentRandom, msPitchSeed := mgr.GetMouseAudioPitchShift()
 
 	// Mouse pan
 	msPanEnabled := mgr.GetMouseAudioPan()
@@ -78,9 +80,11 @@ func (a *AudioEffects) GetState() AudioEffectsState {
 
 	return AudioEffectsState{
 		KeyboardPitchShift: PitchShiftState{
-			Enabled: kbPitchEnabled,
-			Lower:   kbPitchLower,
-			Upper:   kbPitchUpper,
+			Enabled:          kbPitchEnabled,
+			Lower:            kbPitchLower,
+			Upper:            kbPitchUpper,
+			PersistentRandom: kbPitchPersistentRandom,
+			Seed:             kbPitchSeed,
 		},
 		KeyboardPan: PanState{
 			Enabled: kbPanEnabled,
@@ -92,9 +96,11 @@ func (a *AudioEffects) GetState() AudioEffectsState {
 			Config:  *kbEqConfig,
 		},
 		MousePitchShift: PitchShiftState{
-			Enabled: msPitchEnabled,
-			Lower:   msPitchLower,
-			Upper:   msPitchUpper,
+			Enabled:          msPitchEnabled,
+			Lower:            msPitchLower,
+			Upper:            msPitchUpper,
+			PersistentRandom: msPitchPersistentRandom,
+			Seed:             msPitchSeed,
 		},
 		MousePan: MousePanState{
 			Enabled: msPanEnabled,
@@ -107,8 +113,8 @@ func (a *AudioEffects) GetState() AudioEffectsState {
 }
 
 // SetKeyboardPitchShift sets the keyboard pitch shift settings
-func (a *AudioEffects) SetKeyboardPitchShift(enabled bool, lower, upper float64) error {
-	mgr.SetKeyboardAudioPitchShift(enabled, lower, upper)
+func (a *AudioEffects) SetKeyboardPitchShift(enabled bool, lower, upper float64, persistentRandom bool, seed uint64) error {
+	mgr.SetKeyboardAudioPitchShift(enabled, lower, upper, persistentRandom, seed)
 	return SaveAudioEffectsToPreferences()
 }
 
@@ -125,8 +131,8 @@ func (a *AudioEffects) SetKeyboardEqualizer(enabled bool, config audio.Equalizer
 }
 
 // SetMousePitchShift sets the mouse pitch shift settings
-func (a *AudioEffects) SetMousePitchShift(enabled bool, lower, upper float64) error {
-	mgr.SetMouseAudioPitchShift(enabled, lower, upper)
+func (a *AudioEffects) SetMousePitchShift(enabled bool, lower, upper float64, persistentRandom bool, seed uint64) error {
+	mgr.SetMouseAudioPitchShift(enabled, lower, upper, persistentRandom, seed)
 	return SaveAudioEffectsToPreferences()
 }
 

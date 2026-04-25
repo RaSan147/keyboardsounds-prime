@@ -20,7 +20,7 @@ func main() {
 	}
 
 	slog.Info("Setting pitch shift to -2,2")
-	mgr.SetKeyboardAudioPitchShift(true, -2, 2)
+	mgr.SetKeyboardAudioPitchShift(true, -2, 2, false, 0)
 
 	slog.Info("Waiting for terminate...")
 	select {}

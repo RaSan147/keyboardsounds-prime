@@ -89,7 +89,15 @@ func (m *Manager) shouldPlayKeyboard() bool {
 //
 // Before playing the audio, this function applies any configured audio effects and volume to the audio.
 func (m *Manager) playAudioForKeyEvent(e listenertypes.KeyEvent) {
-	sound, err := m.getAudioForKeyEvent(e)
+	m.keyboardPitchShiftConfig.Lock.RLock()
+	pitchShiftEnabled := m.keyboardPitchShiftConfig.Enabled
+	pitchLower := m.keyboardPitchShiftConfig.Lower
+	pitchUpper := m.keyboardPitchShiftConfig.Upper
+	pitchPersistentRandom := m.keyboardPitchShiftConfig.PersistentRandom
+	pitchSeed := m.keyboardPitchShiftConfig.Seed
+	m.keyboardPitchShiftConfig.Lock.RUnlock()
+
+	sound, err := m.getAudioForKeyEvent(e, pitchPersistentRandom, pitchSeed)
 	if err != nil {
 		slog.Error("failed to get audio for key event", "error", err)
 		return
@@ -102,11 +110,21 @@ func (m *Manager) playAudioForKeyEvent(e listenertypes.KeyEvent) {
 	fx := audio.EffectsConfig{}
 
 	// Apply pitch shift effect
-	m.keyboardPitchShiftConfig.Lock.RLock()
-	fx.Pitch = lo.Ternary(m.keyboardPitchShiftConfig.Enabled, &audio.PitchConfig{
-		SemitoneRange: [2]float64{m.keyboardPitchShiftConfig.Lower, m.keyboardPitchShiftConfig.Upper},
-	}, nil)
-	m.keyboardPitchShiftConfig.Lock.RUnlock()
+	if pitchShiftEnabled {
+		pitchCfg := &audio.PitchConfig{
+			SemitoneRange: [2]float64{pitchLower, pitchUpper},
+		}
+		if pitchPersistentRandom {
+			st := deterministicFloatInRange(
+				pitchSeed,
+				fmt.Sprintf("keyboard-pitch:%d:%s", e.Key.Code, strings.ToLower(e.Key.Name)),
+				pitchLower,
+				pitchUpper,
+			)
+			pitchCfg.FixedSemitone = &st
+		}
+		fx.Pitch = pitchCfg
+	}
 
 	// Apply pan effect
 	m.keyboardPanConfig.Lock.RLock()
@@ -156,7 +174,7 @@ func (m *Manager) playAudioForKeyEvent(e listenertypes.KeyEvent) {
 // 1. If the key is in the m.keyboardProfile.Keys.Other map, the audio file is chosen from the map.
 // 2. If the key is not in the m.keyboardProfile.Keys.Other map, the audio file is chosen randomly from the m.keyboardProfile.Keys.Default slice.
 // 3. If there are no audio files in the m.keyboardProfile.Keys.Other map or m.keyboardProfile.Keys.Default slice, a random souce will be selected.
-func (m *Manager) getAudioForKeyEvent(event listenertypes.KeyEvent) (*audio.Audio, error) {
+func (m *Manager) getAudioForKeyEvent(event listenertypes.KeyEvent, persistentRandom bool, seed uint64) (*audio.Audio, error) {
 	m.keyboardProfileLock.RLock()
 	defer m.keyboardProfileLock.RUnlock()
 
@@ -169,6 +187,12 @@ func (m *Manager) getAudioForKeyEvent(event listenertypes.KeyEvent) (*audio.Audi
 	}
 
 	var sourceID string
+	randomScope := fmt.Sprintf(
+		"keyboard-source:%s:%d:%s",
+		m.keyboardProfile.Details.Name,
+		event.Key.Code,
+		strings.ToLower(event.Key.Name),
+	)
 
 	// Check if an "other" config exists for this key.
 	if len(m.keyboardProfile.Keys.Other) > 0 {
@@ -185,9 +209,11 @@ func (m *Manager) getAudioForKeyEvent(event listenertypes.KeyEvent) (*audio.Audi
 				case string: // Single source ID
 					sourceID = sourceValue
 				case []any: // Multiple source IDs, pick a random one.
-					sourceID = sourceValue[rand.Intn(len(sourceValue))].(string)
+					index := chooseIndex(len(sourceValue), persistentRandom, seed, randomScope+":other-any")
+					sourceID = sourceValue[index].(string)
 				case []string: // Multiple source IDs, pick a random one.
-					sourceID = sourceValue[rand.Intn(len(sourceValue))]
+					index := chooseIndex(len(sourceValue), persistentRandom, seed, randomScope+":other")
+					sourceID = sourceValue[index]
 				default:
 					return nil, fmt.Errorf("invalid sound source value: %T", sourceValue)
 				}
@@ -198,13 +224,15 @@ func (m *Manager) getAudioForKeyEvent(event listenertypes.KeyEvent) (*audio.Audi
 	// Attempt to pick from the default sources, if any are configured.
 	if sourceID == "" {
 		if len(m.keyboardProfile.Keys.Default) > 0 {
-			sourceID = m.keyboardProfile.Keys.Default[rand.Intn(len(m.keyboardProfile.Keys.Default))]
+			index := chooseIndex(len(m.keyboardProfile.Keys.Default), persistentRandom, seed, randomScope+":default")
+			sourceID = m.keyboardProfile.Keys.Default[index]
 		}
 	}
 
 	// Fall back on using a random source from the sources list.
 	if sourceID == "" {
-		sourceID = m.keyboardProfile.Sources[rand.Intn(len(m.keyboardProfile.Sources))].ID
+		index := chooseIndex(len(m.keyboardProfile.Sources), persistentRandom, seed, randomScope+":fallback")
+		sourceID = m.keyboardProfile.Sources[index].ID
 	}
 
 	sourceConfig, ok := m.keyboardProfileSources[sourceID]

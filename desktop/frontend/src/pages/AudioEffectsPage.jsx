@@ -13,6 +13,10 @@ function AudioEffectsPage({
   setPitchShiftEnabled,
   pitchRange,
   setPitchRange,
+  pitchPersistentRandomEnabled,
+  setPitchPersistentRandomEnabled,
+  pitchPersistentRandomSeed,
+  regeneratePitchPersistentRandomSeed,
   equalizerEnabled,
   setEqualizerEnabled,
   equalizerBands,
@@ -22,6 +26,8 @@ function AudioEffectsPage({
   setPitchShiftEnabledMouse,
   pitchRangeMouse,
   setPitchRangeMouse,
+  pitchPersistentRandomEnabledMouse,
+  setPitchPersistentRandomEnabledMouse,
   equalizerEnabledMouse,
   setEqualizerEnabledMouse,
   equalizerBandsMouse,
@@ -95,6 +101,10 @@ function AudioEffectsPage({
         setEnabled={isKeyboard ? setPitchShiftEnabled : setPitchShiftEnabledMouse}
         pitchRange={isKeyboard ? pitchRange : pitchRangeMouse}
         setPitchRange={isKeyboard ? setPitchRange : setPitchRangeMouse}
+        persistentRandomEnabled={isKeyboard ? pitchPersistentRandomEnabled : pitchPersistentRandomEnabledMouse}
+        setPersistentRandomEnabled={isKeyboard ? setPitchPersistentRandomEnabled : setPitchPersistentRandomEnabledMouse}
+        persistentRandomSeed={pitchPersistentRandomSeed}
+        regeneratePersistentRandomSeed={regeneratePitchPersistentRandomSeed}
       />
 
       {/* Equalizer Section */}

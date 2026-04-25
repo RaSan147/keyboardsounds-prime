@@ -1,4 +1,5 @@
-import { Box, Typography, Switch, Slider } from '@mui/material';
+import { Box, Typography, Switch, IconButton, Tooltip, Slider } from '@mui/material';
+import RefreshIcon from '@mui/icons-material/Refresh';
 import { GlassCard } from '../common';
 import { greenSwitchStyle } from '../../constants';
 
@@ -7,6 +8,10 @@ function PitchShiftCard({
   setEnabled,
   pitchRange,
   setPitchRange,
+  persistentRandomEnabled,
+  setPersistentRandomEnabled,
+  persistentRandomSeed,
+  regeneratePersistentRandomSeed,
 }) {
   return (
     <GlassCard sx={{ marginBottom: '24px' }}>
@@ -38,8 +43,86 @@ function PitchShiftCard({
           marginBottom: '20px',
         }}
       >
-        Adds variance to your key press sounds by randomly shifting the pitch within the specified range, making each keystroke sound slightly different.
+        Adds variance to your key press sounds by shifting the pitch within the selected range. Enable persistent random to keep each key/button mapped to a consistent pitch and source for muscle memory.
       </Typography>
+
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
+        <Typography sx={{ color: 'var(--text-secondary)', fontSize: '13px' }}>
+          Persistent random mapping
+        </Typography>
+        <Switch
+          checked={persistentRandomEnabled}
+          onChange={(e) => setPersistentRandomEnabled(e.target.checked)}
+          disabled={!enabled}
+          sx={greenSwitchStyle}
+        />
+      </Box>
+
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '8px',
+          marginBottom: '20px',
+          flexWrap: 'wrap',
+        }}
+      >
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+            flex: '1 1 220px',
+            minWidth: 0,
+            padding: '8px 10px',
+            backgroundColor: 'var(--input-bg)',
+            borderRadius: '10px',
+            border: '1px solid var(--input-border)',
+          }}
+        >
+          <Typography sx={{ color: 'var(--text-tertiary)', fontSize: '12px', fontWeight: 500 }}>
+            Seed
+          </Typography>
+          <Typography
+            sx={{
+              color: 'var(--text-primary)',
+              fontSize: '13px',
+              fontFamily: 'monospace',
+              marginLeft: 'auto',
+              whiteSpace: 'nowrap',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+            }}
+          >
+            {persistentRandomSeed ?? 0}
+          </Typography>
+        </Box>
+        <Tooltip title="Regenerate seed">
+          <span>
+            <IconButton
+              onClick={regeneratePersistentRandomSeed}
+              disabled={!enabled || !persistentRandomEnabled}
+              sx={{
+                color: 'var(--text-secondary)',
+                border: '1px solid var(--card-border)',
+                borderRadius: '10px',
+                width: '36px',
+                height: '36px',
+                '&:hover': {
+                  color: 'var(--text-primary)',
+                  backgroundColor: 'var(--hover-bg-light)',
+                },
+                '&.Mui-disabled': {
+                  color: 'var(--text-muted)',
+                  borderColor: 'var(--input-border)',
+                },
+              }}
+            >
+              <RefreshIcon sx={{ fontSize: '18px' }} />
+            </IconButton>
+          </span>
+        </Tooltip>
+      </Box>
 
       {/* Pitch Slider */}
       <Box sx={{ marginBottom: '24px', paddingTop: '16px' }}>

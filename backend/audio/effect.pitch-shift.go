@@ -14,6 +14,7 @@ func init() {
 // PitchConfig represents the configuration for the pitch shift effect.
 type PitchConfig struct {
 	SemitoneRange [2]float64 `json:"semitones"`
+	FixedSemitone *float64   `json:"fixedSemitone,omitempty"`
 }
 
 // PitchShiftEffect represents the pitch shift effect.
@@ -25,10 +26,15 @@ func (e *PitchShiftEffect) Apply(cfg EffectsConfig, streamer beep.Streamer) beep
 		return streamer
 	}
 
-	// random value between the semitone range
-	lower := cfg.Pitch.SemitoneRange[0]
-	upper := cfg.Pitch.SemitoneRange[1]
-	st := rand.Float64()*(upper-lower) + lower
+	var st float64
+	if cfg.Pitch.FixedSemitone != nil {
+		st = *cfg.Pitch.FixedSemitone
+	} else {
+		// random value between the semitone range
+		lower := cfg.Pitch.SemitoneRange[0]
+		upper := cfg.Pitch.SemitoneRange[1]
+		st = rand.Float64()*(upper-lower) + lower
+	}
 
 	// Convert semitones to pitch ratio: ratio = 2^(semitones/12)
 	pitchRatio := math.Pow(2, st/12.0)

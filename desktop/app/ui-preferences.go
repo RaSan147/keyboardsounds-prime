@@ -93,10 +93,10 @@ func loadUIPreferences() {
 		SystemTrayEnabled:     true,
 		CustomTitleBarEnabled: true,
 		AudioEffects: AudioEffectsPreferences{
-			KeyboardPitchShift: PitchShiftState{Enabled: false, Lower: -3, Upper: 3},
+			KeyboardPitchShift: PitchShiftState{Enabled: false, Lower: -3, Upper: 3, PersistentRandom: false, Seed: uint64(time.Now().UnixNano())},
 			KeyboardPan:        PanState{Enabled: false, PanType: "key-position", MaxX: 14},
 			KeyboardEqualizer:  EqualizerState{Enabled: false, Config: audio.EqualizerConfig{}},
-			MousePitchShift:    PitchShiftState{Enabled: false, Lower: -3, Upper: 3},
+			MousePitchShift:    PitchShiftState{Enabled: false, Lower: -3, Upper: 3, PersistentRandom: false, Seed: uint64(time.Now().UnixNano() + 1)},
 			MousePan:           MousePanState{Enabled: false},
 			MouseEqualizer:     EqualizerState{Enabled: false, Config: audio.EqualizerConfig{}},
 		},
@@ -161,12 +161,24 @@ func ApplyAudioEffectsFromPreferences() {
 	effects := uiPrefs.AudioEffects
 
 	// Apply keyboard settings
-	mgr.SetKeyboardAudioPitchShift(effects.KeyboardPitchShift.Enabled, effects.KeyboardPitchShift.Lower, effects.KeyboardPitchShift.Upper)
+	mgr.SetKeyboardAudioPitchShift(
+		effects.KeyboardPitchShift.Enabled,
+		effects.KeyboardPitchShift.Lower,
+		effects.KeyboardPitchShift.Upper,
+		effects.KeyboardPitchShift.PersistentRandom,
+		effects.KeyboardPitchShift.Seed,
+	)
 	mgr.SetKeyboardAudioPan(effects.KeyboardPan.Enabled, manager.PanType(effects.KeyboardPan.PanType), effects.KeyboardPan.MaxX)
 	mgr.SetKeyboardAudioEqualizer(effects.KeyboardEqualizer.Enabled, effects.KeyboardEqualizer.Config)
 
 	// Apply mouse settings
-	mgr.SetMouseAudioPitchShift(effects.MousePitchShift.Enabled, effects.MousePitchShift.Lower, effects.MousePitchShift.Upper)
+	mgr.SetMouseAudioPitchShift(
+		effects.MousePitchShift.Enabled,
+		effects.MousePitchShift.Lower,
+		effects.MousePitchShift.Upper,
+		effects.MousePitchShift.PersistentRandom,
+		effects.MousePitchShift.Seed,
+	)
 	mgr.SetMouseAudioPan(effects.MousePan.Enabled)
 	mgr.SetMouseAudioEqualizer(effects.MouseEqualizer.Enabled, effects.MouseEqualizer.Config)
 }
@@ -208,14 +220,14 @@ func SaveVolumeToPreferences() error {
 // SaveAudioEffectsToPreferences saves the current audio effects state to preferences
 func SaveAudioEffectsToPreferences() error {
 	// Get current state from manager
-	kbPitchEnabled, kbPitchLower, kbPitchUpper := mgr.GetKeyboardAudioPitchShift()
+	kbPitchEnabled, kbPitchLower, kbPitchUpper, kbPitchPersistentRandom, kbPitchSeed := mgr.GetKeyboardAudioPitchShift()
 	kbPanEnabled, kbPanType, kbPanMaxX := mgr.GetKeyboardAudioPan()
 	kbEqEnabled, kbEqConfig := mgr.GetKeyboardAudioEqualizer()
 	if kbEqConfig == nil {
 		kbEqConfig = &audio.EqualizerConfig{}
 	}
 
-	msPitchEnabled, msPitchLower, msPitchUpper := mgr.GetMouseAudioPitchShift()
+	msPitchEnabled, msPitchLower, msPitchUpper, msPitchPersistentRandom, msPitchSeed := mgr.GetMouseAudioPitchShift()
 	msPanEnabled := mgr.GetMouseAudioPan()
 	msEqEnabled, msEqConfig := mgr.GetMouseAudioEqualizer()
 	if msEqConfig == nil {
@@ -225,10 +237,10 @@ func SaveAudioEffectsToPreferences() error {
 	// Update preferences (need write lock for this part)
 	uiPrefsLock.Lock()
 	uiPrefs.AudioEffects = AudioEffectsPreferences{
-		KeyboardPitchShift: PitchShiftState{Enabled: kbPitchEnabled, Lower: kbPitchLower, Upper: kbPitchUpper},
+		KeyboardPitchShift: PitchShiftState{Enabled: kbPitchEnabled, Lower: kbPitchLower, Upper: kbPitchUpper, PersistentRandom: kbPitchPersistentRandom, Seed: kbPitchSeed},
 		KeyboardPan:        PanState{Enabled: kbPanEnabled, PanType: string(kbPanType), MaxX: kbPanMaxX},
 		KeyboardEqualizer:  EqualizerState{Enabled: kbEqEnabled, Config: *kbEqConfig},
-		MousePitchShift:    PitchShiftState{Enabled: msPitchEnabled, Lower: msPitchLower, Upper: msPitchUpper},
+		MousePitchShift:    PitchShiftState{Enabled: msPitchEnabled, Lower: msPitchLower, Upper: msPitchUpper, PersistentRandom: msPitchPersistentRandom, Seed: msPitchSeed},
 		MousePan:           MousePanState{Enabled: msPanEnabled},
 		MouseEqualizer:     EqualizerState{Enabled: msEqEnabled, Config: *msEqConfig},
 	}

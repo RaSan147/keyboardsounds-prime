@@ -208,6 +208,9 @@ func NewManager(cfgDir string) (*Manager, error) {
 		keyboardVolume:   1.0,
 		mouseVolume:      1.0,
 	}
+	initialSeed := uint64(time.Now().UnixNano())
+	mgr.keyboardPitchShiftConfig = managerPitchShiftConfig{Lower: -3, Upper: 3, Seed: initialSeed}
+	mgr.mousePitchShiftConfig = managerPitchShiftConfig{Lower: -3, Upper: 3, Seed: initialSeed + 1}
 
 	// This callback is called after the OSK helper is dismissed forcibly
 	// by the user clicking the close button.
