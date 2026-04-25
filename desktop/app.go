@@ -34,8 +34,6 @@ func (a *App) startup(ctx context.Context) {
 
 	if updateDetails != nil {
 		go func() {
-			updateDetails.CheckForUpdateAndNotify()
-
 			for {
 				select {
 				case <-time.After(24 * time.Hour):
