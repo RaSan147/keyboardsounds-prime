@@ -1118,21 +1118,14 @@ function App() {
         sx={{
           flexGrow: 1,
           background: 'var(--bg-gradient)',
+          backgroundImage: 'var(--bg-gradient-subtle), var(--bg-gradient)',
+          backgroundRepeat: 'no-repeat, no-repeat',
+          backgroundSize: '100% 100%, 100% 100%',
           marginTop: customTitleBarEnabled ? '40px' : 0,
           height: customTitleBarEnabled ? 'calc(100vh - 40px)' : '100vh',
           overflow: 'auto',
           padding: '32px 40px',
           position: 'relative',
-          '&::before': {
-            content: '""',
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            right: 0,
-            height: '300px',
-            background: 'var(--bg-gradient-subtle)',
-            pointerEvents: 'none',
-          },
         }}
       >
         <Box sx={{ position: 'relative', zIndex: 1 }}>

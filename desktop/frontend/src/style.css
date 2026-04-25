@@ -1,10 +1,10 @@
 /* Theme CSS Variables */
 :root {
   /* Dark Theme (Default) */
-  --bg-primary: rgba(15, 23, 42, 1);
-  --bg-secondary: rgba(2, 6, 23, 1);
-  --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #16213e 100%);
-  --bg-gradient-subtle: linear-gradient(180deg, rgba(16, 185, 129, 0.1) 0%, transparent 100%);
+  --bg-primary: rgba(7, 17, 38, 1);
+  --bg-secondary: rgba(21, 43, 82, 1);
+  --bg-gradient: linear-gradient(140deg, #071126 0%, #0f1f3d 52%, #152b52 100%);
+  --bg-gradient-subtle: radial-gradient(circle at 15% -10%, rgba(79, 159, 255, 0.2) 0%, transparent 54%);
   
   --sidebar-bg: linear-gradient(180deg, rgba(15, 23, 42, 0.98) 0%, rgba(2, 6, 23, 0.98) 100%);
   --sidebar-border: rgba(255, 255, 255, 0.08);
@@ -28,13 +28,15 @@
   --text-muted: rgba(255, 255, 255, 0.5);
   --text-gradient: linear-gradient(135deg, #ffffff 0%, #e0e7ff 100%);
   
-  --accent-primary: #10b981;
-  --accent-secondary: #059669;
-  --accent-light: #34d399;
-  --accent-bg: rgba(16, 185, 129, 0.25);
-  --accent-bg-hover: rgba(16, 185, 129, 0.35);
-  --accent-border: rgba(16, 185, 129, 0.4);
-  --accent-shadow: rgba(16, 185, 129, 0.4);
+  --accent-primary: #4f9fff;
+  --accent-secondary: #2f7fe0;
+  --accent-light: #81bbff;
+  --accent-primary-hover: #67aeff;
+  --accent-primary-dark: #2c70ca;
+  --accent-bg: rgba(79, 159, 255, 0.22);
+  --accent-bg-hover: rgba(79, 159, 255, 0.34);
+  --accent-border: rgba(79, 159, 255, 0.42);
+  --accent-shadow: rgba(79, 159, 255, 0.4);
   
   --input-bg: rgba(255, 255, 255, 0.12);
   --input-border: rgba(255, 255, 255, 0.25);
@@ -55,8 +57,8 @@
   
   --dropdown-bg: rgba(15, 23, 42, 0.95);
   --dropdown-border: rgba(255, 255, 255, 0.1);
-  --dropdown-item-hover: rgba(16, 185, 129, 0.2);
-  --dropdown-item-selected: rgba(16, 185, 129, 0.3);
+  --dropdown-item-hover: rgba(79, 159, 255, 0.2);
+  --dropdown-item-selected: rgba(79, 159, 255, 0.3);
   
   --control-button-color: rgba(255, 255, 255, 0.7);
   --control-button-color-hover: rgba(255, 255, 255, 0.9);
@@ -67,7 +69,7 @@
   --bg-primary: rgba(248, 250, 252, 1);
   --bg-secondary: rgba(241, 245, 249, 1);
   --bg-gradient: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 50%, #f1f5f9 100%);
-  --bg-gradient-subtle: linear-gradient(180deg, rgba(16, 185, 129, 0.08) 0%, transparent 100%);
+  --bg-gradient-subtle: radial-gradient(circle at 15% -10%, rgba(53, 111, 209, 0.14) 0%, transparent 60%);
   
   --sidebar-bg: linear-gradient(180deg, rgba(248, 250, 252, 0.98) 0%, rgba(241, 245, 249, 0.98) 100%);
   --sidebar-border: rgba(0, 0, 0, 0.08);
@@ -91,13 +93,15 @@
   --text-muted: rgba(30, 41, 59, 0.5);
   --text-gradient: linear-gradient(135deg, #1e293b 0%, #334155 100%);
   
-  --accent-primary: #059669;
-  --accent-secondary: #047857;
-  --accent-light: #10b981;
-  --accent-bg: rgba(5, 150, 105, 0.15);
-  --accent-bg-hover: rgba(5, 150, 105, 0.25);
-  --accent-border: rgba(5, 150, 105, 0.4);
-  --accent-shadow: rgba(5, 150, 105, 0.3);
+  --accent-primary: #356fd1;
+  --accent-secondary: #2358b6;
+  --accent-light: #588adf;
+  --accent-primary-hover: #467bd7;
+  --accent-primary-dark: #204d9f;
+  --accent-bg: rgba(53, 111, 209, 0.16);
+  --accent-bg-hover: rgba(53, 111, 209, 0.24);
+  --accent-border: rgba(53, 111, 209, 0.4);
+  --accent-shadow: rgba(53, 111, 209, 0.3);
   
   --input-bg: rgba(0, 0, 0, 0.04);
   --input-border: rgba(0, 0, 0, 0.15);
@@ -118,8 +122,8 @@
   
   --dropdown-bg: rgba(255, 255, 255, 0.98);
   --dropdown-border: rgba(0, 0, 0, 0.1);
-  --dropdown-item-hover: rgba(5, 150, 105, 0.12);
-  --dropdown-item-selected: rgba(5, 150, 105, 0.2);
+  --dropdown-item-hover: rgba(53, 111, 209, 0.12);
+  --dropdown-item-selected: rgba(53, 111, 209, 0.2);
   
   --control-button-color: rgba(30, 41, 59, 0.7);
   --control-button-color-hover: rgba(30, 41, 59, 0.9);

@@ -1,11 +1,10 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Box, Typography, Switch, Chip, IconButton, Tooltip } from '@mui/material';
+import { Box, Typography, Switch, Chip, IconButton, Tooltip, Button, Select, MenuItem } from '@mui/material';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import LaunchIcon from '@mui/icons-material/Launch';
-import LightModeIcon from '@mui/icons-material/LightMode';
-import DarkModeIcon from '@mui/icons-material/DarkMode';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import DownloadIcon from '@mui/icons-material/Download';
+import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import { GlassCard, PageHeader } from '../components/common';
 import { greenSwitchStyle } from '../constants';
 import { useTheme } from '../context';
@@ -35,12 +34,20 @@ function SettingsPage({
   hideStatusBoxDefaultProfile,
   onHideStatusBoxDefaultProfileChange,
 }) {
-  const { theme, setTheme } = useTheme();
+  const { activeThemeId, themes, setTheme, createCustomTheme, deleteCustomTheme } = useTheme();
   const [version, setVersion] = useState('Loading...');
   const [updateAvailable, setUpdateAvailable] = useState(false);
   const [latestVersion, setLatestVersion] = useState('Loading...');
   const [downloadURL, setDownloadURL] = useState('Loading...');
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [customThemeName, setCustomThemeName] = useState('My Theme');
+  const [customThemeMode, setCustomThemeMode] = useState('dark');
+  const [customBgStart, setCustomBgStart] = useState('#071126');
+  const [customBgMid, setCustomBgMid] = useState('#0f1f3d');
+  const [customBgEnd, setCustomBgEnd] = useState('#152b52');
+  const [customAccent, setCustomAccent] = useState('#4f9fff');
+  const selectedTheme = themes.find((entry) => entry.id === activeThemeId);
+  const customThemes = themes.filter((entry) => entry.kind === 'custom');
 
   const refreshUpdateInfo = useCallback(async () => {
     setIsRefreshing(true);
@@ -65,6 +72,17 @@ function SettingsPage({
     GetVersion().then(setVersion).catch(() => setVersion('Unknown'));
     refreshUpdateInfo();
   }, [refreshUpdateInfo]);
+
+  const handleCreateCustomTheme = () => {
+    createCustomTheme({
+      name: customThemeName,
+      mode: customThemeMode,
+      bgStart: customBgStart,
+      bgMid: customBgMid,
+      bgEnd: customBgEnd,
+      accent: customAccent,
+    });
+  };
 
   return (
     <Box>
@@ -103,84 +121,224 @@ function SettingsPage({
               marginBottom: '12px',
             }}
           >
-            Choose the appearance of the application
+            Choose a preset theme or create your own custom theme
           </Typography>
-          
-          {/* Theme Toggle Buttons */}
-          <Box sx={{ display: 'flex', gap: '12px' }}>
-            <Box
-              onClick={() => setTheme('dark')}
+
+          <Select
+            fullWidth
+            value={activeThemeId}
+            onChange={(event) => setTheme(event.target.value)}
+            renderValue={() => (
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: '10px', pr: '12px' }}>
+                <Box sx={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+                  <Box sx={{ width: 18, height: 18, borderRadius: '6px', border: '1px solid var(--input-border)', backgroundColor: selectedTheme?.colors.bgStart }} />
+                  <Box sx={{ width: 18, height: 18, borderRadius: '6px', border: '1px solid var(--input-border)', backgroundColor: selectedTheme?.colors.bgMid }} />
+                  <Box sx={{ width: 18, height: 18, borderRadius: '6px', border: '1px solid var(--input-border)', backgroundColor: selectedTheme?.colors.accent }} />
+                </Box>
+                <Box sx={{ minWidth: 0 }}>
+                  <Typography sx={{ color: 'var(--text-primary)', fontSize: '14px', fontWeight: 600, lineHeight: 1.2 }}>
+                    {selectedTheme?.name}
+                  </Typography>
+                  <Typography sx={{ color: 'var(--text-tertiary)', fontSize: '11px', lineHeight: 1.2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    {selectedTheme?.description}
+                  </Typography>
+                </Box>
+              </Box>
+            )}
+            MenuProps={{
+              PaperProps: {
+                sx: {
+                  mt: '8px',
+                  borderRadius: '12px',
+                  backgroundColor: 'var(--dropdown-bg)',
+                  border: '1px solid var(--dropdown-border)',
+                  maxHeight: '320px',
+                  '& .MuiMenuItem-root': {
+                    paddingY: '10px',
+                    alignItems: 'flex-start',
+                  },
+                },
+              },
+            }}
+            sx={{
+              marginBottom: '12px',
+              color: 'var(--text-primary)',
+              backgroundColor: 'var(--input-bg)',
+              borderRadius: '12px',
+              '& .MuiOutlinedInput-notchedOutline': { borderColor: 'var(--input-border)' },
+              '&:hover .MuiOutlinedInput-notchedOutline': { borderColor: 'var(--input-border-hover)' },
+              '&.Mui-focused .MuiOutlinedInput-notchedOutline': { borderColor: 'var(--accent-primary)' },
+              '& .MuiSelect-icon': { color: 'var(--text-secondary)' },
+            }}
+          >
+            {themes.map((entry) => (
+              <MenuItem key={entry.id} value={entry.id}>
+                <Box sx={{ display: 'flex', width: '100%', alignItems: 'flex-start', justifyContent: 'space-between', gap: '8px' }}>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
+                    <Box sx={{ display: 'flex', gap: '6px', alignItems: 'center', mt: '2px' }}>
+                      <Box sx={{ width: 16, height: 16, borderRadius: '5px', border: '1px solid var(--input-border)', backgroundColor: entry.colors.bgStart }} />
+                      <Box sx={{ width: 16, height: 16, borderRadius: '5px', border: '1px solid var(--input-border)', backgroundColor: entry.colors.bgMid }} />
+                      <Box sx={{ width: 16, height: 16, borderRadius: '5px', border: '1px solid var(--input-border)', backgroundColor: entry.colors.accent }} />
+                    </Box>
+                    <Box sx={{ minWidth: 0 }}>
+                      <Typography sx={{ color: 'var(--text-primary)', fontSize: '13px', fontWeight: 600, lineHeight: 1.2 }}>
+                        {entry.name}
+                      </Typography>
+                      <Typography sx={{ color: 'var(--text-tertiary)', fontSize: '11px', lineHeight: 1.2, marginTop: '2px' }}>
+                        {entry.description}
+                      </Typography>
+                    </Box>
+                  </Box>
+                  {entry.kind === 'custom' && (
+                    <IconButton
+                      size="small"
+                      onClick={(event) => {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        deleteCustomTheme(entry.id);
+                      }}
+                      sx={{
+                        color: 'var(--text-tertiary)',
+                        mt: '-2px',
+                        '&:hover': { color: 'var(--danger)', backgroundColor: 'var(--danger-bg)' },
+                      }}
+                    >
+                      <DeleteOutlineIcon sx={{ fontSize: '16px' }} />
+                    </IconButton>
+                  )}
+                </Box>
+              </MenuItem>
+            ))}
+          </Select>
+          <Typography sx={{ color: 'var(--text-tertiary)', fontSize: '12px', marginBottom: '16px' }}>
+            Theme list is scrollable, similar to Windows Terminal profiles.
+          </Typography>
+
+          {customThemes.length > 0 && (
+            <Box sx={{ marginBottom: '16px' }}>
+              <Typography sx={{ color: 'var(--text-primary)', fontSize: '13px', fontWeight: 600, marginBottom: '8px' }}>
+                Custom Themes
+              </Typography>
+              <Box sx={{ display: 'flex', gap: '8px', overflowX: 'auto', paddingBottom: '4px' }}>
+                {customThemes.map((entry) => (
+                  <Box
+                    key={entry.id}
+                    sx={{
+                      flexShrink: 0,
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '8px',
+                      borderRadius: '999px',
+                      border: '1px solid var(--input-border)',
+                      backgroundColor: activeThemeId === entry.id ? 'var(--accent-bg)' : 'var(--input-bg)',
+                      padding: '6px 10px',
+                    }}
+                  >
+                    <Box sx={{ display: 'flex', gap: '4px' }}>
+                      <Box sx={{ width: 10, height: 10, borderRadius: '3px', backgroundColor: entry.colors.bgStart }} />
+                      <Box sx={{ width: 10, height: 10, borderRadius: '3px', backgroundColor: entry.colors.accent }} />
+                    </Box>
+                    <Typography sx={{ color: 'var(--text-secondary)', fontSize: '12px' }}>
+                      {entry.name}
+                    </Typography>
+                    <IconButton
+                      size="small"
+                      onClick={() => deleteCustomTheme(entry.id)}
+                      sx={{ color: 'var(--text-tertiary)', p: '2px', '&:hover': { color: 'var(--danger)' } }}
+                    >
+                      <DeleteOutlineIcon sx={{ fontSize: '14px' }} />
+                    </IconButton>
+                  </Box>
+                ))}
+              </Box>
+            </Box>
+          )}
+
+          <Box sx={{ borderTop: '1px solid var(--card-border)', paddingTop: '14px' }}>
+            <Typography sx={{ color: 'var(--text-primary)', fontSize: '14px', fontWeight: 600, marginBottom: '8px' }}>
+              Create Custom Theme
+            </Typography>
+            <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 130px', gap: '10px', marginBottom: '10px' }}>
+              <Box
+                component="input"
+                type="text"
+                value={customThemeName}
+                onChange={(e) => setCustomThemeName(e.target.value)}
+                placeholder="Theme name"
+                sx={{
+                  border: '1px solid var(--input-border)',
+                  borderRadius: '10px',
+                  backgroundColor: 'var(--input-bg)',
+                  color: 'var(--text-primary)',
+                  padding: '10px 12px',
+                  fontSize: '13px',
+                  outline: 'none',
+                  '&:focus': { borderColor: 'var(--accent-primary)' },
+                }}
+              />
+              <Box
+                component="select"
+                value={customThemeMode}
+                onChange={(e) => setCustomThemeMode(e.target.value)}
+                sx={{
+                  border: '1px solid var(--input-border)',
+                  borderRadius: '10px',
+                  backgroundColor: 'var(--input-bg)',
+                  color: 'var(--text-primary)',
+                  padding: '10px 12px',
+                  fontSize: '13px',
+                  outline: 'none',
+                }}
+              >
+                <option value="dark">Dark</option>
+                <option value="light">Light</option>
+              </Box>
+            </Box>
+            <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(90px, 1fr))', gap: '10px', marginBottom: '12px' }}>
+              {[
+                { label: 'BG 1', value: customBgStart, setValue: setCustomBgStart },
+                { label: 'BG 2', value: customBgMid, setValue: setCustomBgMid },
+                { label: 'BG 3', value: customBgEnd, setValue: setCustomBgEnd },
+                { label: 'Accent', value: customAccent, setValue: setCustomAccent },
+              ].map((entry) => (
+                <Box key={entry.label} sx={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                  <Typography sx={{ color: 'var(--text-tertiary)', fontSize: '11px' }}>
+                    {entry.label}
+                  </Typography>
+                  <Box
+                    component="input"
+                    type="color"
+                    value={entry.value}
+                    onChange={(e) => entry.setValue(e.target.value)}
+                    sx={{
+                      width: '100%',
+                      height: '34px',
+                      border: '1px solid var(--input-border)',
+                      borderRadius: '8px',
+                      backgroundColor: 'transparent',
+                      padding: '2px',
+                      cursor: 'pointer',
+                    }}
+                  />
+                </Box>
+              ))}
+            </Box>
+            <Button
+              variant="contained"
+              onClick={handleCreateCustomTheme}
               sx={{
-                flex: 1,
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                gap: '8px',
-                padding: '16px',
-                borderRadius: '12px',
-                cursor: 'pointer',
-                backgroundColor: theme === 'dark' ? 'var(--accent-bg)' : 'var(--input-bg)',
-                border: theme === 'dark' ? '2px solid var(--accent-primary)' : '2px solid var(--input-border)',
-                transition: 'all 0.2s ease',
+                background: 'linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%)',
+                color: '#fff',
+                textTransform: 'none',
+                borderRadius: '10px',
+                fontWeight: 600,
                 '&:hover': {
-                  backgroundColor: theme === 'dark' ? 'var(--accent-bg-hover)' : 'var(--hover-bg)',
-                  transform: 'translateY(-2px)',
+                  background: 'linear-gradient(135deg, var(--accent-light) 0%, var(--accent-primary) 100%)',
                 },
               }}
             >
-              <DarkModeIcon 
-                sx={{ 
-                  fontSize: '28px', 
-                  color: theme === 'dark' ? 'var(--accent-primary)' : 'var(--text-secondary)',
-                }} 
-              />
-              <Typography
-                sx={{
-                  color: theme === 'dark' ? 'var(--accent-primary)' : 'var(--text-secondary)',
-                  fontSize: '14px',
-                  fontWeight: theme === 'dark' ? 600 : 500,
-                }}
-              >
-                Dark
-              </Typography>
-            </Box>
-            
-            <Box
-              onClick={() => setTheme('light')}
-              sx={{
-                flex: 1,
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                gap: '8px',
-                padding: '16px',
-                borderRadius: '12px',
-                cursor: 'pointer',
-                backgroundColor: theme === 'light' ? 'var(--accent-bg)' : 'var(--input-bg)',
-                border: theme === 'light' ? '2px solid var(--accent-primary)' : '2px solid var(--input-border)',
-                transition: 'all 0.2s ease',
-                '&:hover': {
-                  backgroundColor: theme === 'light' ? 'var(--accent-bg-hover)' : 'var(--hover-bg)',
-                  transform: 'translateY(-2px)',
-                },
-              }}
-            >
-              <LightModeIcon 
-                sx={{ 
-                  fontSize: '28px', 
-                  color: theme === 'light' ? 'var(--accent-primary)' : 'var(--text-secondary)',
-                }} 
-              />
-              <Typography
-                sx={{
-                  color: theme === 'light' ? 'var(--accent-primary)' : 'var(--text-secondary)',
-                  fontSize: '14px',
-                  fontWeight: theme === 'light' ? 600 : 500,
-                }}
-              >
-                Light
-              </Typography>
-            </Box>
+              Save and Apply Theme
+            </Button>
           </Box>
         </Box>
 
