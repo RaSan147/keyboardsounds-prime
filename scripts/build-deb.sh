@@ -1,9 +1,14 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
 set -e
 
+# Run from repo root: ./scripts/build-deb.sh <version>
+# Switches cwd to desktop/ (Wails + package layout).
+
+cd "$(cd "$(dirname "${BASH_SOURCE[0]}")/../desktop" && pwd)"
+
 # Ensure the version is provided
-if [ -z "$1" ]; then
+if [ -z "${1:-}" ]; then
     echo "Usage: $0 <version>"
     exit 1
 fi
@@ -14,12 +19,12 @@ sed -i "16s/dev/$1/" wails.json
 # Build it using wails build
 wails build -tags webkit2_41
 
-# Rename the binary to kbs-pro
-mv ./build/bin/Keyboard\ Sounds\ Pro ./build/bin/kbs-pro
+# Rename the binary to kbs-prime
+mv ./build/bin/Keyboard\ Sounds\ Prime ./build/bin/kbs-prime
 
 # Create a .deb package
 DEB_BUILD_DIR="./build/deb"
-APP_NAME="kbs-pro"
+APP_NAME="kbs-prime"
 VERSION=$1
 ARCHITECTURE="amd64"
 
@@ -33,8 +38,8 @@ mkdir -p "$DEB_BUILD_DIR/usr/share/applications"
 mkdir -p "$DEB_BUILD_DIR/usr/share/pixmaps"
 
 # Copy binary
-cp ./build/bin/kbs-pro "$DEB_BUILD_DIR/usr/bin/$APP_NAME/kbs-pro"
-chmod +x "$DEB_BUILD_DIR/usr/bin/$APP_NAME/kbs-pro"
+cp ./build/bin/kbs-prime "$DEB_BUILD_DIR/usr/bin/$APP_NAME/kbs-prime"
+chmod +x "$DEB_BUILD_DIR/usr/bin/$APP_NAME/kbs-prime"
 
 # Copy bundled-profiles
 cp -r ./bundled-profiles "$DEB_BUILD_DIR/usr/bin/$APP_NAME/bundled-profiles"
@@ -45,9 +50,9 @@ cp ./build/appicon.png "$DEB_BUILD_DIR/usr/share/pixmaps/$APP_NAME.png"
 # Create .desktop file
 cat > "$DEB_BUILD_DIR/usr/share/applications/$APP_NAME.desktop" << EOF
 [Desktop Entry]
-Name=Keyboard Sounds Pro
+Name=Keyboard Sounds Prime
 Comment=Add mechanical keyboard sounds to your typing
-Exec=/usr/bin/$APP_NAME/kbs-pro
+Exec=/usr/bin/$APP_NAME/kbs-prime
 Icon=$APP_NAME
 Terminal=false
 Type=Application
@@ -59,9 +64,9 @@ cat > "$DEB_BUILD_DIR/DEBIAN/control" << EOF
 Package: $APP_NAME
 Version: $VERSION
 Architecture: $ARCHITECTURE
-Maintainer: Keyboard Sounds Pro <support@keyboardsounds.pro>
+Maintainer: Keyboard Sounds Prime
 Description: Add mechanical keyboard sounds to your typing
- Keyboard Sounds Pro allows you to add realistic mechanical keyboard
+ Keyboard Sounds Prime allows you to add realistic mechanical keyboard
  and mouse click sounds to enhance your typing experience.
 EOF
 

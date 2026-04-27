@@ -3,7 +3,7 @@ package listener
 import (
 	"syscall"
 
-	"github.com/RaSan147/keyboardsounds-pro/backend/listener/listenertypes"
+	"github.com/RaSan147/keyboardsounds-prime/backend/listener/listenertypes"
 )
 
 const (

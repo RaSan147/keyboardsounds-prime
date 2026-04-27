@@ -92,7 +92,7 @@ jobs:
           Write-Host "Files in build/bin:"
           Get-ChildItem -Path "build\bin" -Recurse | Format-Table Name, FullName, Length
           
-          # The installer is created in build/bin with pattern: "Keyboard Sounds Pro-{ARCH}-installer.exe"
+          # The installer is created in build/bin with pattern: "Keyboard Sounds Prime-{ARCH}-installer.exe"
           # Exclude the main application executable (which doesn't have "installer" in the name)
           $allExes = Get-ChildItem -Path "build\bin" -Filter "*.exe" -Recurse
           Write-Host "All .exe files found:"
@@ -133,7 +133,7 @@ jobs:
           }
           
           # Rename to the desired name
-          $newName = "Keyboard-Sounds-Pro-Installer-Windows-amd64.exe"
+          $newName = "Keyboard-Sounds-Prime-Installer-Windows-amd64.exe"
           $newPath = Join-Path (Split-Path $fullPath -Parent) $newName
           
           Move-Item -Path $fullPath -Destination $newPath -Force
@@ -198,16 +198,15 @@ jobs:
           echo "Extracted version: $version"
 
       - name: Build deb package
-        working-directory: desktop
-        run: ./build-deb.sh ${{ steps.get_version.outputs.version }}
+        run: ./scripts/build-deb.sh ${{ steps.get_version.outputs.version }}
 
       - name: Rename deb package
-        run: mv desktop/build/kbs-pro_${{ steps.get_version.outputs.version }}_amd64.deb desktop/build/Keyboard-Sounds-Pro-Installer-Linux-amd64.deb
+        run: mv desktop/build/kbs-prime_${{ steps.get_version.outputs.version }}_amd64.deb desktop/build/Keyboard-Sounds-Prime-Installer-Linux-amd64.deb
 
       - name: Upload deb package to release
         uses: softprops/action-gh-release@v1
         with:
-          files: desktop/build/Keyboard-Sounds-Pro-Installer-Linux-amd64.deb
+          files: desktop/build/Keyboard-Sounds-Prime-Installer-Linux-amd64.deb
           tag_name: ${{ github.ref_name }}
           draft: false
           prerelease: false
@@ -260,16 +259,15 @@ jobs:
           echo "Extracted version: $version"
 
       - name: Build rpm package
-        working-directory: desktop
-        run: ./build-rpm.sh ${{ steps.get_version.outputs.version }}
+        run: ./scripts/build-rpm.sh ${{ steps.get_version.outputs.version }}
 
       - name: Rename rpm package
-        run: mv desktop/build/kbs-pro-${{ steps.get_version.outputs.version }}-1.x86_64.rpm desktop/build/Keyboard-Sounds-Pro-Installer-Linux-x86_64.rpm
+        run: mv desktop/build/kbs-prime-${{ steps.get_version.outputs.version }}-1.x86_64.rpm desktop/build/Keyboard-Sounds-Prime-Installer-Linux-x86_64.rpm
 
       - name: Upload rpm package to release
         uses: softprops/action-gh-release@v1
         with:
-          files: desktop/build/Keyboard-Sounds-Pro-Installer-Linux-x86_64.rpm
+          files: desktop/build/Keyboard-Sounds-Prime-Installer-Linux-x86_64.rpm
           tag_name: ${{ github.ref_name }}
           draft: false
           prerelease: false

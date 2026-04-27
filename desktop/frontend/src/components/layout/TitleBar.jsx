@@ -62,7 +62,7 @@ function TitleBar() {
         <Box sx={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <img 
             src={appIcon} 
-            alt="Keyboard Sounds Pro" 
+            alt="Keyboard Sounds Prime" 
             style={{ 
               width: '20px', 
               height: '20px',
@@ -81,7 +81,7 @@ function TitleBar() {
               letterSpacing: '0.3px',
             }}
           >
-            Keyboard Sounds Pro
+            Keyboard Sounds Prime
           </Typography>
         </Box>
         <Box 

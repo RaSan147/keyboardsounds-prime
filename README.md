@@ -1,15 +1,16 @@
-# Keyboard Sounds Pro
+# Keyboard Sounds Prime
 
 [![Discord](https://img.shields.io/badge/-Join%20the%20Community-gray?logo=discord&logoColor=%23ffffff&labelColor=%235865f2)](https://discord.gg/gysskqts6z)
-[![Sponsor Me](https://img.shields.io/badge/%F0%9F%92%B8-Sponsor%20Me!-blue)](https://github.com/sponsors/nathan-fiscaletti)
 
-Keyboard Sounds Pro is a **free** desktop application that will play customizable keyboard and mouse sounds while you work.
+Keyboard Sounds Prime is a **free** desktop application that will play customizable keyboard and mouse sounds while you work.
 
-![Keyboard Sounds Pro](./images/preview.png)
+![Keyboard Sounds Prime](./images/preview.png)
 
 ## Download
 
-Download the latest release from the [releases page](https://github.com/RaSan147/keyboardsounds-pro/releases/latest).
+Download the latest release from the [releases page](https://github.com/RaSan147/keyboardsounds-prime/releases/latest).
+
+Website: [keyboardsounds.pro](https://keyboardsounds.pro/)
 
 > [!IMPORTANT]
 > On Linux, in order for the application to detect your input devices your user must be added to the `input` group through `usermod`.
@@ -19,6 +20,42 @@ Download the latest release from the [releases page](https://github.com/RaSan147
 > ```
 > 
 > After adding your user to the `input` group, you may need to reboot your system for the changes to take effect.
+
+## Building from source
+
+**Requirements**
+
+- **Go** `1.25.4` or newer (see `desktop/go.mod`)
+- **Node.js** `20` and npm (for the Vite/React frontend)
+- **[Wails](https://wails.io/) v2** CLI, e.g. `go install github.com/wailsapp/wails/v2/cmd/wails@latest`
+- **Linux only:** WebKitGTK and related dev packages for your distro (for example `libwebkit2gtk-4.1-dev`, `libasound2-dev`—see CI and [Wails prerequisites](https://wails.io/docs/gettingstarted/installation))
+
+From the repository root, a production build runs `npm ci` / `npm install` and `vite build` in `desktop/frontend`, then `wails build` in `desktop`:
+
+```sh
+# Windows (PowerShell) — or double-click build.bat
+.\build.ps1
+
+# Unix
+chmod +x ./build.sh ./scripts/build.sh  # once, if needed
+./build.sh
+```
+
+Equivalent entrypoints live under `scripts/` (`scripts/build.ps1`, `scripts/build.sh`). Extra `wails build` flags pass through, e.g. `./build.sh -clean -platform linux/amd64`.
+
+**Development** (hot reload): install frontend deps once, then from `desktop/` run `wails dev`.
+
+**App icon** (optional): after editing `images/app-icon.png`, regenerate embedded assets with ImageMagick’s `magick` on your `PATH`:
+
+```sh
+./scripts/generate-icons.sh    # Unix
+```
+
+```powershell
+.\scripts\generate-icons.ps1   # Windows
+```
+
+On **Windows**, `wails build --nsis` needs [NSIS](https://nsis.sourceforge.io/) installed if you want the installer.
 
 ## Features
 
@@ -63,7 +100,7 @@ Download the latest release from the [releases page](https://github.com/RaSan147
 
 <br>
 
-Keyboard Sounds Pro supports several audio effects to customize the sound of your keyboard and mouse.
+Keyboard Sounds Prime supports several audio effects to customize the sound of your keyboard and mouse.
 
 - **Pitch Shift** - Change the pitch of the sound based on a range of values.
 - **Pan** - Pan the sound to the left or right audio channel.
@@ -77,7 +114,7 @@ Keyboard Sounds Pro supports several audio effects to customize the sound of you
 
 <br>
 
-Keyboard Sounds Pro supports building your own profiles using audio files you provide. These profiles can then be shared with others and imported into the application.
+Keyboard Sounds Prime supports building your own profiles using audio files you provide. These profiles can then be shared with others and imported into the application.
 
 - Build your own profiles using the profile builders.
 - Supports building both keyboard and mouse profiles.
@@ -87,12 +124,12 @@ Keyboard Sounds Pro supports building your own profiles using audio files you pr
 
 ## Use the Keyboard Sounds Backend
 
-Keyboard Sounds Pro uses the Keyboard Sounds backend to manage profiles, audio, keyboard and mouse events, and application rules. This backend is made entirely public and is free to use to develop your own applications.
+Keyboard Sounds Prime uses the Keyboard Sounds backend to manage profiles, audio, keyboard and mouse events, and application rules. This backend is made entirely public and is free to use to develop your own applications.
 
-For detailed documentation, see the [API documentation](https://pkg.go.dev/github.com/RaSan147/keyboardsounds-pro/backend) and [examples](https://github.com/RaSan147/keyboardsounds-pro/tree/main/backend/internal/cmd/example).
+For detailed documentation, see the [API documentation](https://pkg.go.dev/github.com/RaSan147/keyboardsounds-prime/backend) and [examples](https://github.com/RaSan147/keyboardsounds-prime/tree/main/backend/internal/cmd/example).
 
 ```sh
-$ go get github.com/RaSan147/keyboardsounds-pro/backend
+$ go get github.com/RaSan147/keyboardsounds-prime/backend
 ```
 
 ```go
@@ -102,8 +139,8 @@ import (
 	"os"
 	"log"
 
-	kbs "github.com/RaSan147/keyboardsounds-pro/backend"
-	"github.com/RaSan147/keyboardsounds-pro/backend/manager"
+	kbs "github.com/RaSan147/keyboardsounds-prime/backend"
+	"github.com/RaSan147/keyboardsounds-prime/backend/manager"
 )
 
 func main() {
@@ -122,6 +159,16 @@ func main() {
 }
 ```
 
+## Acknowledgments
+
+Keyboard Sounds Prime is based on **[Keyboard Sounds Pro](https://github.com/keyboard-sounds/keyboardsounds-pro)**—the upstream app and shared backend created by **[Nathan Fiscaletti](https://github.com/nathan-fiscaletti)**. Bugs and improvements in this fork are separate, but the core idea and much of the heavy lifting came from that project. If you want to support the original author’s work:
+
+[![Sponsor Me](https://img.shields.io/badge/%F0%9F%92%B8-Sponsor%20Me!-blue)](https://github.com/sponsors/nathan-fiscaletti)
+
 ## Stargazers over time
 
-[![Stargazers over time](https://starchart.cc/RaSan147/keyboardsounds-pro.svg?variant=adaptive)](https://starchart.cc/RaSan147/keyboardsounds-pro)
+[![Stargazers over time](https://starchart.cc/RaSan147/keyboardsounds-prime.svg?variant=adaptive)](https://starchart.cc/RaSan147/keyboardsounds-prime)
+
+## Feel Free to Support Me:
+
+<a href="https://www.buymeacoffee.com/RaSan147" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" style="height: 60px !important;width: 217px !important;" ></a>

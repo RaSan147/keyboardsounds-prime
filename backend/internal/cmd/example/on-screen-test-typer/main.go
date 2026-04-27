@@ -4,9 +4,9 @@ import (
 	"log/slog"
 	"time"
 
-	kbs "github.com/RaSan147/keyboardsounds-pro/backend"
-	"github.com/RaSan147/keyboardsounds-pro/backend/manager"
-	"github.com/RaSan147/keyboardsounds-pro/backend/oskhelpers"
+	kbs "github.com/RaSan147/keyboardsounds-prime/backend"
+	"github.com/RaSan147/keyboardsounds-prime/backend/manager"
+	"github.com/RaSan147/keyboardsounds-prime/backend/oskhelpers"
 )
 
 func main() {

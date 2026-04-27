@@ -10,7 +10,7 @@ import (
 
 const (
 	githubRepoOwner = "RaSan147"
-	githubRepoName  = "keyboardsounds-pro"
+	githubRepoName  = "keyboardsounds-prime"
 )
 
 var githubRepoHTTPClient = &http.Client{Timeout: 10 * time.Second}

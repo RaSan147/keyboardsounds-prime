@@ -5,7 +5,7 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/RaSan147/keyboardsounds-pro/backend/oskhelpers"
+	"github.com/RaSan147/keyboardsounds-prime/backend/oskhelpers"
 )
 
 func main() {

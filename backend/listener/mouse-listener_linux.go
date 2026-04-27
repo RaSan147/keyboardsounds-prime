@@ -7,7 +7,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/RaSan147/keyboardsounds-pro/backend/listener/listenertypes"
+	"github.com/RaSan147/keyboardsounds-prime/backend/listener/listenertypes"
 )
 
 // Linux evdev button codes (from input-event-codes.h)

@@ -1,7 +1,7 @@
 package app
 
 import (
-	"github.com/RaSan147/keyboardsounds-pro/backend/hotkeys"
+	"github.com/RaSan147/keyboardsounds-prime/backend/hotkeys"
 )
 
 // HotKeys is the Wails binding for hotkeys configuration

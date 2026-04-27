@@ -4,7 +4,7 @@ import (
 	"log/slog"
 	"sync"
 
-	"github.com/RaSan147/keyboardsounds-pro/backend/audio"
+	"github.com/RaSan147/keyboardsounds-prime/backend/audio"
 )
 
 // PanType represents the type of panning to apply to the audio.

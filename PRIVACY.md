@@ -1,6 +1,6 @@
 ## Privacy Policy
 
-Keyboard Sounds Pro does not collect usage telemetry, analytics, or tracking identifiers.
+Keyboard Sounds Prime does not collect usage telemetry, analytics, or tracking identifiers.
 
 The application does not transmit personally identifiable information to third-party analytics services.
 

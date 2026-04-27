@@ -6,10 +6,10 @@ import (
 	"math/rand"
 	"strings"
 
-	"github.com/RaSan147/keyboardsounds-pro/backend/audio"
-	"github.com/RaSan147/keyboardsounds-pro/backend/hotkeys"
-	"github.com/RaSan147/keyboardsounds-pro/backend/key"
-	"github.com/RaSan147/keyboardsounds-pro/backend/listener/listenertypes"
+	"github.com/RaSan147/keyboardsounds-prime/backend/audio"
+	"github.com/RaSan147/keyboardsounds-prime/backend/hotkeys"
+	"github.com/RaSan147/keyboardsounds-prime/backend/key"
+	"github.com/RaSan147/keyboardsounds-prime/backend/listener/listenertypes"
 	"github.com/samber/lo"
 )
 

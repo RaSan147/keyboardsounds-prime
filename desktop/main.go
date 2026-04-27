@@ -62,8 +62,8 @@ func startSystray() {
 		default:
 			systray.SetIcon(sysTrayIcon)
 		}
-		systray.SetTitle("Keyboard Sounds Pro")
-		systray.SetTooltip("Keyboard Sounds Pro")
+		systray.SetTitle("Keyboard Sounds Prime")
+		systray.SetTooltip("Keyboard Sounds Prime")
 		systray.SetOnTapped(func() {
 			ctx := getWailsContext()
 			if ctx != nil {
@@ -122,7 +122,7 @@ func NewWailsConfig() *wailsConfig {
 	return &config
 }
 
-var latestReleaseURL = "https://api.github.com/repos/RaSan147/keyboardsounds-pro/releases/latest"
+var latestReleaseURL = "https://api.github.com/repos/RaSan147/keyboardsounds-prime/releases/latest"
 
 type UpdateDetails struct {
 	CurrentVersion  string `json:"-"`
@@ -182,8 +182,8 @@ func (u *UpdateDetails) CheckForUpdateAndNotify() {
 
 		selectedButton, err := runtime.MessageDialog(wailsCtx, runtime.MessageDialogOptions{
 			Type:          runtime.QuestionDialog,
-			Title:         "Keyboard Sounds Pro - Update Available",
-			Message:       fmt.Sprintf("Version %v of Keyboard Sounds Pro is now available! Would you like to download it now?", u.LatestVersion),
+			Title:         "Keyboard Sounds Prime - Update Available",
+			Message:       fmt.Sprintf("Version %v of Keyboard Sounds Prime is now available! Would you like to download it now?", u.LatestVersion),
 			DefaultButton: "No",
 			Buttons:       []string{"Yes", "No"},
 			Icon:          sysTrayIcon,
@@ -296,7 +296,7 @@ func main() {
 
 	// Create application with options
 	err = wails.Run(&options.App{
-		Title:       "Keyboard Sounds Pro",
+		Title:       "Keyboard Sounds Prime",
 		Width:       1250,
 		Height:      768,
 		Frameless:   enableCustomTitleBar,
@@ -311,8 +311,8 @@ func main() {
 			if startMinimized {
 				runtime.WindowMinimise(ctx)
 				if app.GetNotifyOnMinimize() {
-					beeep.AppName = "Keyboard Sounds Pro"
-					beeep.Notify("Keyboard Sounds Pro", "Keyboard Sounds Pro is running in the background", notifIcon)
+					beeep.AppName = "Keyboard Sounds Prime"
+					beeep.Notify("Keyboard Sounds Prime", "Keyboard Sounds Prime is running in the background", notifIcon)
 				}
 			}
 		},
@@ -327,8 +327,8 @@ func main() {
 			runtime.WindowHide(ctx)
 			// Only show notification if the preference is enabled
 			if app.GetNotifyOnMinimize() {
-				beeep.AppName = "Keyboard Sounds Pro"
-				beeep.Notify("Keyboard Sounds Pro", "Keyboard Sounds Pro is running in the background", notifIcon)
+				beeep.AppName = "Keyboard Sounds Prime"
+				beeep.Notify("Keyboard Sounds Prime", "Keyboard Sounds Prime is running in the background", notifIcon)
 			}
 			return true // Prevent default close behavior
 		},
@@ -347,14 +347,14 @@ func main() {
 			fedora,
 		},
 		SingleInstanceLock: &options.SingleInstanceLock{
-			UniqueId:               "keyboard-sounds-pro",
+			UniqueId:               "keyboard-sounds-prime",
 			OnSecondInstanceLaunch: app.OnSecondInstanceLaunched,
 		},
 	})
 
 	if startHidden && app.GetNotifyOnMinimize() {
-		beeep.AppName = "Keyboard Sounds Pro"
-		beeep.Notify("Keyboard Sounds Pro", "Keyboard Sounds Pro is running in the background", notifIcon)
+		beeep.AppName = "Keyboard Sounds Prime"
+		beeep.Notify("Keyboard Sounds Prime", "Keyboard Sounds Prime is running in the background", notifIcon)
 	}
 
 	// Cleanup systray on exit

@@ -11,13 +11,13 @@ import (
 	"sync"
 	"time"
 
-	"github.com/RaSan147/keyboardsounds-pro/backend/audio"
-	"github.com/RaSan147/keyboardsounds-pro/backend/hotkeys"
-	"github.com/RaSan147/keyboardsounds-pro/backend/key"
-	"github.com/RaSan147/keyboardsounds-pro/backend/listener"
-	"github.com/RaSan147/keyboardsounds-pro/backend/oskhelpers"
-	"github.com/RaSan147/keyboardsounds-pro/backend/profile"
-	"github.com/RaSan147/keyboardsounds-pro/backend/rules"
+	"github.com/RaSan147/keyboardsounds-prime/backend/audio"
+	"github.com/RaSan147/keyboardsounds-prime/backend/hotkeys"
+	"github.com/RaSan147/keyboardsounds-prime/backend/key"
+	"github.com/RaSan147/keyboardsounds-prime/backend/listener"
+	"github.com/RaSan147/keyboardsounds-prime/backend/oskhelpers"
+	"github.com/RaSan147/keyboardsounds-prime/backend/profile"
+	"github.com/RaSan147/keyboardsounds-prime/backend/rules"
 	"github.com/samber/lo"
 )
 

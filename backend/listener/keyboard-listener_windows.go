@@ -11,8 +11,8 @@ import (
 	"time"
 	"unsafe"
 
-	"github.com/RaSan147/keyboardsounds-pro/backend/key"
-	"github.com/RaSan147/keyboardsounds-pro/backend/listener/listenertypes"
+	"github.com/RaSan147/keyboardsounds-prime/backend/key"
+	"github.com/RaSan147/keyboardsounds-prime/backend/listener/listenertypes"
 )
 
 // WindowsDevice represents a device that generates keyboard events. On Windows, this is the WH_KEYBOARD_LL hook.

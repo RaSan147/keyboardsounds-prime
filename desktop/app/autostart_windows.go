@@ -14,7 +14,7 @@ import (
 	"golang.org/x/sys/windows"
 )
 
-const autoStartShortcutName = "Keyboard Sounds Pro"
+const autoStartShortcutName = "Keyboard Sounds Prime"
 
 // windowsAutoStart uses the real per-user Startup folder (Known Folder API) so it matches
 // Explorer when the folder is redirected (e.g. OneDrive Known Folder Move). The legacy

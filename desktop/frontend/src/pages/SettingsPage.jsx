@@ -803,7 +803,7 @@ function SettingsPage({
           </Typography>
           <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '2px', maxWidth: '72%' }}>
             <Box
-              onClick={() => BrowserOpenURL('https://github.com/RaSan147/keyboardsounds-pro')}
+              onClick={() => BrowserOpenURL('https://github.com/RaSan147/keyboardsounds-prime')}
               sx={{
                 display: 'flex',
                 alignItems: 'center',
@@ -819,7 +819,7 @@ function SettingsPage({
                 },
               }}
             >
-              RaSan147/keyboardsounds-pro
+              RaSan147/keyboardsounds-prime
               <LaunchIcon sx={{ fontSize: '14px' }} />
             </Box>
             {ghRepoMeta != null && (

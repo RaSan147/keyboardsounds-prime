@@ -1,8 +1,10 @@
-# README
+# Keyboard Sounds Prime — desktop app
+
+This directory contains the **Wails** (Go + React) desktop shell. Project overview, downloads, and backend usage are in the [root README](../README.md).
 
 ## About
 
-This is the official Wails React template.
+This project started from the official Wails React template.
 
 You can configure the project by editing `wails.json`. More information about the project settings can be found
 here: https://wails.io/docs/reference/project-config

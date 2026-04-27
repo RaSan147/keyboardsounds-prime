@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/RaSan147/keyboardsounds-pro/backend/listener/listenertypes"
-	"github.com/RaSan147/keyboardsounds-pro/backend/profile"
+	"github.com/RaSan147/keyboardsounds-prime/backend/listener/listenertypes"
+	"github.com/RaSan147/keyboardsounds-prime/backend/profile"
 	"github.com/samber/lo"
 )
 

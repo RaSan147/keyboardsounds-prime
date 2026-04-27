@@ -54,7 +54,7 @@ function CommunityPage() {
   };
 
   const handleOpenGitHub = () => {
-    BrowserOpenURL('https://github.com/RaSan147/keyboardsounds-pro');
+    BrowserOpenURL('https://github.com/RaSan147/keyboardsounds-prime');
   };
 
   // Format numbers with commas

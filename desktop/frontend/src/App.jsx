@@ -1086,7 +1086,7 @@ function App() {
               </Box>
               <Box sx={{ padding: '24px' }}>
                 <Typography sx={{ color: 'var(--text-secondary)', fontSize: '14px', lineHeight: 1.6 }}>
-                  You must be a member of the &quot;input&quot; user group for Keyboard Sounds Pro to function. The app relies on the Linux input subsystem to capture keyboard and mouse events.
+                  You must be a member of the &quot;input&quot; user group for Keyboard Sounds Prime to function. The app relies on the Linux input subsystem to capture keyboard and mouse events.
                 </Typography>
                 <Divider sx={{marginTop: '8px', marginBottom: '8px', background: 'var(--card-border)' }} />
                 <Typography sx={{ color: 'var(--text-secondary)', fontSize: '14px', lineHeight: 1.6, marginTop: '12px' }}>

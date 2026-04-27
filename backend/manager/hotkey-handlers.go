@@ -5,7 +5,7 @@ import (
 	"math"
 	"strconv"
 
-	"github.com/RaSan147/keyboardsounds-pro/backend/hotkeys"
+	"github.com/RaSan147/keyboardsounds-prime/backend/hotkeys"
 )
 
 // =============================================================================

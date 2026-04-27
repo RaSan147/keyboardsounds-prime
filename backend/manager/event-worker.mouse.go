@@ -6,8 +6,8 @@ import (
 	"math/rand"
 	"strings"
 
-	"github.com/RaSan147/keyboardsounds-pro/backend/audio"
-	"github.com/RaSan147/keyboardsounds-pro/backend/listener/listenertypes"
+	"github.com/RaSan147/keyboardsounds-prime/backend/audio"
+	"github.com/RaSan147/keyboardsounds-prime/backend/listener/listenertypes"
 )
 
 // mouseEventWorker processes mouse button events and plays the corresponding audio.

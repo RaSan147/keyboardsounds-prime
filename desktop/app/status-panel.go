@@ -3,8 +3,8 @@ package app
 import (
 	"log/slog"
 
-	"github.com/RaSan147/keyboardsounds-pro/backend/profile"
-	"github.com/RaSan147/keyboardsounds-pro/backend/rules"
+	"github.com/RaSan147/keyboardsounds-prime/backend/profile"
+	"github.com/RaSan147/keyboardsounds-prime/backend/rules"
 )
 
 // StatusPanel is the Wails binding for the status panel UI

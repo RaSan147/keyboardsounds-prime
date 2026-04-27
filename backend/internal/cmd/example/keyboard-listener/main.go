@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/RaSan147/keyboardsounds-pro/backend/listener"
+	"github.com/RaSan147/keyboardsounds-prime/backend/listener"
 )
 
 func main() {

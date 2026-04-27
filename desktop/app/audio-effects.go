@@ -1,8 +1,8 @@
 package app
 
 import (
-	"github.com/RaSan147/keyboardsounds-pro/backend/audio"
-	"github.com/RaSan147/keyboardsounds-pro/backend/manager"
+	"github.com/RaSan147/keyboardsounds-prime/backend/audio"
+	"github.com/RaSan147/keyboardsounds-prime/backend/manager"
 )
 
 // AudioEffects is the Wails binding for audio effects settings

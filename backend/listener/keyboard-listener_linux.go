@@ -7,8 +7,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/RaSan147/keyboardsounds-pro/backend/key"
-	"github.com/RaSan147/keyboardsounds-pro/backend/listener/listenertypes"
+	"github.com/RaSan147/keyboardsounds-prime/backend/key"
+	"github.com/RaSan147/keyboardsounds-prime/backend/listener/listenertypes"
 )
 
 type linuxKeyboardListener struct {
