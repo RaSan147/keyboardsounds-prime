@@ -9,7 +9,7 @@ Keyboard Sounds Pro is a **free** desktop application that will play customizabl
 
 ## Download
 
-Download the latest release from the [releases page](https://github.com/keyboard-sounds/keyboardsounds-pro/releases/latest).
+Download the latest release from the [releases page](https://github.com/RaSan147/keyboardsounds-pro/releases/latest).
 
 > [!IMPORTANT]
 > On Linux, in order for the application to detect your input devices your user must be added to the `input` group through `usermod`.
@@ -89,10 +89,10 @@ Keyboard Sounds Pro supports building your own profiles using audio files you pr
 
 Keyboard Sounds Pro uses the Keyboard Sounds backend to manage profiles, audio, keyboard and mouse events, and application rules. This backend is made entirely public and is free to use to develop your own applications.
 
-For detailed documentation, see the [API documentation](https://pkg.go.dev/github.com/keyboard-sounds/keyboardsounds-pro/backend) and [examples](https://github.com/keyboard-sounds/keyboardsounds-pro/tree/main/backend/internal/cmd/example).
+For detailed documentation, see the [API documentation](https://pkg.go.dev/github.com/RaSan147/keyboardsounds-pro/backend) and [examples](https://github.com/RaSan147/keyboardsounds-pro/tree/main/backend/internal/cmd/example).
 
 ```sh
-$ go get github.com/keyboard-sounds/keyboardsounds-pro/backend
+$ go get github.com/RaSan147/keyboardsounds-pro/backend
 ```
 
 ```go
@@ -102,8 +102,8 @@ import (
 	"os"
 	"log"
 
-	kbs "github.com/keyboard-sounds/keyboardsounds-pro/backend"
-	"github.com/keyboard-sounds/keyboardsounds-pro/backend/manager"
+	kbs "github.com/RaSan147/keyboardsounds-pro/backend"
+	"github.com/RaSan147/keyboardsounds-pro/backend/manager"
 )
 
 func main() {
@@ -124,4 +124,4 @@ func main() {
 
 ## Stargazers over time
 
-[![Stargazers over time](https://starchart.cc/keyboard-sounds/keyboardsounds-pro.svg?variant=adaptive)](https://starchart.cc/keyboard-sounds/keyboardsounds-pro)
+[![Stargazers over time](https://starchart.cc/RaSan147/keyboardsounds-pro.svg?variant=adaptive)](https://starchart.cc/RaSan147/keyboardsounds-pro)

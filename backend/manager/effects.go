@@ -4,7 +4,7 @@ import (
 	"log/slog"
 	"sync"
 
-	"github.com/keyboard-sounds/keyboardsounds-pro/backend/audio"
+	"github.com/RaSan147/keyboardsounds-pro/backend/audio"
 )
 
 // PanType represents the type of panning to apply to the audio.
@@ -36,7 +36,9 @@ type managerPanConfig struct {
 type managerEqualizerConfig struct {
 	Enabled bool
 	Config  audio.EqualizerConfig
-	Lock    sync.RWMutex
+	// Preset is a UI label: "flat", "bassBoost", "trebleBoost", or "custom"
+	Preset string
+	Lock   sync.RWMutex
 }
 
 type managerDopplerConfig struct {
@@ -73,14 +75,18 @@ func (m *Manager) SetKeyboardAudioPan(enabled bool, panType PanType, maxX int) {
 }
 
 // SetKeyboardAudioEqualizer sets the equalizer configuration and target.
-func (m *Manager) SetKeyboardAudioEqualizer(enabled bool, config audio.EqualizerConfig) {
+func (m *Manager) SetKeyboardAudioEqualizer(enabled bool, config audio.EqualizerConfig, preset string) {
 	m.keyboardEqualizerConfig.Lock.Lock()
 	defer m.keyboardEqualizerConfig.Lock.Unlock()
 
 	m.keyboardEqualizerConfig.Enabled = enabled
 	m.keyboardEqualizerConfig.Config = config
+	if preset == "" {
+		preset = "flat"
+	}
+	m.keyboardEqualizerConfig.Preset = preset
 
-	slog.Info("Set keyboard audio equalizer", "enabled", enabled)
+	slog.Info("Set keyboard audio equalizer", "enabled", enabled, "preset", preset)
 }
 
 // SetKeyboardAudioDoppler sets the doppler configuration and target.
@@ -120,14 +126,18 @@ func (m *Manager) SetMouseAudioPan(enabled bool) {
 }
 
 // SetMouseAudioEqualizer sets the equalizer configuration and target.
-func (m *Manager) SetMouseAudioEqualizer(enabled bool, config audio.EqualizerConfig) {
+func (m *Manager) SetMouseAudioEqualizer(enabled bool, config audio.EqualizerConfig, preset string) {
 	m.mouseEqualizerConfig.Lock.Lock()
 	defer m.mouseEqualizerConfig.Lock.Unlock()
 
 	m.mouseEqualizerConfig.Enabled = enabled
 	m.mouseEqualizerConfig.Config = config
+	if preset == "" {
+		preset = "flat"
+	}
+	m.mouseEqualizerConfig.Preset = preset
 
-	slog.Info("Set mouse audio equalizer", "enabled", enabled)
+	slog.Info("Set mouse audio equalizer", "enabled", enabled, "preset", preset)
 }
 
 // SetMouseAudioDoppler sets the doppler configuration and target.
@@ -158,11 +168,11 @@ func (m *Manager) GetKeyboardAudioPan() (enabled bool, panType PanType, maxX int
 }
 
 // GetKeyboardAudioEqualizer gets the equalizer configuration and target.
-func (m *Manager) GetKeyboardAudioEqualizer() (enabled bool, config *audio.EqualizerConfig) {
+func (m *Manager) GetKeyboardAudioEqualizer() (enabled bool, config *audio.EqualizerConfig, preset string) {
 	m.keyboardEqualizerConfig.Lock.RLock()
 	defer m.keyboardEqualizerConfig.Lock.RUnlock()
 
-	return m.keyboardEqualizerConfig.Enabled, m.keyboardEqualizerConfig.Config.Copy()
+	return m.keyboardEqualizerConfig.Enabled, m.keyboardEqualizerConfig.Config.Copy(), m.keyboardEqualizerConfig.Preset
 }
 
 // GetKeyboardAudioDoppler gets the doppler configuration and target.
@@ -190,11 +200,11 @@ func (m *Manager) GetMouseAudioPan() (enabled bool) {
 }
 
 // GetMouseAudioEqualizer gets the equalizer configuration and target.
-func (m *Manager) GetMouseAudioEqualizer() (enabled bool, config *audio.EqualizerConfig) {
+func (m *Manager) GetMouseAudioEqualizer() (enabled bool, config *audio.EqualizerConfig, preset string) {
 	m.mouseEqualizerConfig.Lock.RLock()
 	defer m.mouseEqualizerConfig.Lock.RUnlock()
 
-	return m.mouseEqualizerConfig.Enabled, m.mouseEqualizerConfig.Config.Copy()
+	return m.mouseEqualizerConfig.Enabled, m.mouseEqualizerConfig.Config.Copy(), m.mouseEqualizerConfig.Preset
 }
 
 // GetMouseAudioDoppler gets the doppler configuration and target.

@@ -1,8 +1,8 @@
 package app
 
 import (
-	"github.com/keyboard-sounds/keyboardsounds-pro/backend/audio"
-	"github.com/keyboard-sounds/keyboardsounds-pro/backend/manager"
+	"github.com/RaSan147/keyboardsounds-pro/backend/audio"
+	"github.com/RaSan147/keyboardsounds-pro/backend/manager"
 )
 
 // AudioEffects is the Wails binding for audio effects settings
@@ -38,6 +38,8 @@ type MousePanState struct {
 type EqualizerState struct {
 	Enabled bool                  `json:"enabled"`
 	Config  audio.EqualizerConfig `json:"config"`
+	// Preset is the UI preset id: "flat", "bassBoost", "trebleBoost", or "custom"
+	Preset string `json:"preset"`
 }
 
 // AudioEffectsState represents the complete audio effects state
@@ -61,10 +63,7 @@ func (a *AudioEffects) GetState() AudioEffectsState {
 	kbPanEnabled, kbPanType, kbPanMaxX := mgr.GetKeyboardAudioPan()
 
 	// Keyboard equalizer
-	kbEqEnabled, kbEqConfig := mgr.GetKeyboardAudioEqualizer()
-	if kbEqConfig == nil {
-		kbEqConfig = &audio.EqualizerConfig{}
-	}
+	kbEqEnabled, kbEqConfig, kbEqPreset := mgr.GetKeyboardAudioEqualizer()
 
 	// Mouse pitch shift
 	msPitchEnabled, msPitchLower, msPitchUpper, msPitchPersistentRandom, msPitchSeed := mgr.GetMouseAudioPitchShift()
@@ -73,10 +72,7 @@ func (a *AudioEffects) GetState() AudioEffectsState {
 	msPanEnabled := mgr.GetMouseAudioPan()
 
 	// Mouse equalizer
-	msEqEnabled, msEqConfig := mgr.GetMouseAudioEqualizer()
-	if msEqConfig == nil {
-		msEqConfig = &audio.EqualizerConfig{}
-	}
+	msEqEnabled, msEqConfig, msEqPreset := mgr.GetMouseAudioEqualizer()
 
 	return AudioEffectsState{
 		KeyboardPitchShift: PitchShiftState{
@@ -94,6 +90,7 @@ func (a *AudioEffects) GetState() AudioEffectsState {
 		KeyboardEqualizer: EqualizerState{
 			Enabled: kbEqEnabled,
 			Config:  *kbEqConfig,
+			Preset:  kbEqPreset,
 		},
 		MousePitchShift: PitchShiftState{
 			Enabled:          msPitchEnabled,
@@ -108,6 +105,7 @@ func (a *AudioEffects) GetState() AudioEffectsState {
 		MouseEqualizer: EqualizerState{
 			Enabled: msEqEnabled,
 			Config:  *msEqConfig,
+			Preset:  msEqPreset,
 		},
 	}
 }
@@ -125,8 +123,8 @@ func (a *AudioEffects) SetKeyboardPan(enabled bool, panType string, maxX int) er
 }
 
 // SetKeyboardEqualizer sets the keyboard equalizer settings
-func (a *AudioEffects) SetKeyboardEqualizer(enabled bool, config audio.EqualizerConfig) error {
-	mgr.SetKeyboardAudioEqualizer(enabled, config)
+func (a *AudioEffects) SetKeyboardEqualizer(enabled bool, config audio.EqualizerConfig, preset string) error {
+	mgr.SetKeyboardAudioEqualizer(enabled, config, preset)
 	return SaveAudioEffectsToPreferences()
 }
 
@@ -143,7 +141,7 @@ func (a *AudioEffects) SetMousePan(enabled bool) error {
 }
 
 // SetMouseEqualizer sets the mouse equalizer settings
-func (a *AudioEffects) SetMouseEqualizer(enabled bool, config audio.EqualizerConfig) error {
-	mgr.SetMouseAudioEqualizer(enabled, config)
+func (a *AudioEffects) SetMouseEqualizer(enabled bool, config audio.EqualizerConfig, preset string) error {
+	mgr.SetMouseAudioEqualizer(enabled, config, preset)
 	return SaveAudioEffectsToPreferences()
 }

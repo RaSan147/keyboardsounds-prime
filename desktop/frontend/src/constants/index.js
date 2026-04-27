@@ -85,6 +85,29 @@ export const equalizerPresets = {
   ],
 };
 
+/** Preset id when no built-in curve matches the current band gains. */
+export const customEqualizerPresetKey = 'custom';
+
+/** Built-in preset keys in match order (must match {@link equalizerPresets}). */
+export const equalizerPresetIds = ['flat', 'bassBoost', 'trebleBoost'];
+
+/** Band gains → preset id for persistence and the preset dropdown. */
+export function resolveEqualizerPresetKey(bands) {
+  for (const key of equalizerPresetIds) {
+    const preset = equalizerPresets[key];
+    if (preset.length !== bands.length) continue;
+    let match = true;
+    for (let i = 0; i < preset.length; i += 1) {
+      if (preset[i].gain !== bands[i].gain) {
+        match = false;
+        break;
+      }
+    }
+    if (match) return key;
+  }
+  return customEqualizerPresetKey;
+}
+
 export const defaultRules = [
   { id: 1, executableName: 'chrome.exe', path: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe', keyboardProfile: 'mx-brown', mouseProfile: 'mx-brown', enabled: true },
   { id: 2, executableName: 'code.exe', path: 'C:\\Users\\User\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe', keyboardProfile: 'None', mouseProfile: 'None', enabled: true },

@@ -3,7 +3,7 @@ package main
 import (
 	"fmt"
 
-	"github.com/keyboard-sounds/keyboardsounds-pro/backend/rules"
+	"github.com/RaSan147/keyboardsounds-pro/backend/rules"
 )
 
 func main() {

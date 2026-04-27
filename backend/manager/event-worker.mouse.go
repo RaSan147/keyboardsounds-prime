@@ -6,9 +6,8 @@ import (
 	"math/rand"
 	"strings"
 
-	"github.com/keyboard-sounds/keyboardsounds-pro/backend/audio"
-	"github.com/keyboard-sounds/keyboardsounds-pro/backend/listener/listenertypes"
-	"github.com/samber/lo"
+	"github.com/RaSan147/keyboardsounds-pro/backend/audio"
+	"github.com/RaSan147/keyboardsounds-pro/backend/listener/listenertypes"
 )
 
 // mouseEventWorker processes mouse button events and plays the corresponding audio.
@@ -86,7 +85,6 @@ func (m *Manager) playAudioForButtonEvent(e listenertypes.ButtonEvent) {
 
 	fx := audio.EffectsConfig{}
 
-	// Apply pitch shift effect
 	if pitchShiftEnabled {
 		pitchCfg := &audio.PitchConfig{
 			SemitoneRange: [2]float64{pitchLower, pitchUpper},
@@ -103,24 +101,28 @@ func (m *Manager) playAudioForButtonEvent(e listenertypes.ButtonEvent) {
 		fx.Pitch = pitchCfg
 	}
 
-	// Apply pan effect
 	m.mousePanConfig.Lock.RLock()
-	if m.mousePanConfig.Enabled {
-		fx.Pan = &audio.PanConfig{
-			Pan: rand.Float64()*2 - 1,
-		}
-	}
+	panOn := m.mousePanConfig.Enabled
 	m.mousePanConfig.Lock.RUnlock()
+	if panOn {
+		fx.Pan = &audio.PanConfig{Pan: rand.Float64()*2 - 1}
+	}
 
-	// Apply equalizer effect
 	m.mouseEqualizerConfig.Lock.RLock()
-	fx.Equalizer = lo.Ternary(m.mouseEqualizerConfig.Enabled, m.mouseEqualizerConfig.Config.Copy(), nil)
+	eqEnabled := m.mouseEqualizerConfig.Enabled
+	eqConfig := m.mouseEqualizerConfig.Config.Copy()
 	m.mouseEqualizerConfig.Lock.RUnlock()
+	if eqEnabled {
+		fx.Equalizer = eqConfig
+	}
 
-	// Apply doppler effect
 	m.mouseDopplerConfig.Lock.RLock()
-	fx.Doppler = lo.Ternary(m.mouseDopplerConfig.Enabled, m.mouseDopplerConfig.Config.Copy(), nil)
+	dopplerEnabled := m.mouseDopplerConfig.Enabled
+	dopplerConfig := m.mouseDopplerConfig.Config.Copy()
 	m.mouseDopplerConfig.Lock.RUnlock()
+	if dopplerEnabled {
+		fx.Doppler = dopplerConfig
+	}
 
 	// Apply volume effect
 	m.mouseVolumeLock.RLock()
@@ -135,12 +137,6 @@ func (m *Manager) playAudioForButtonEvent(e listenertypes.ButtonEvent) {
 	}
 }
 
-// getAudioForButtonEvent gets the audio file for a given button event.
-//
-// The audio file is chosen based on the following priority:
-// 1. If the button is in the m.mouseProfile.Buttons.Other map, the audio file is chosen from the map.
-// 2. If the button is not in the m.mouseProfile.Buttons.Other map, the default audio file is chosen.
-// 3. If there are no audio files in the m.mouseProfile.Buttons.Other map or m.mouseProfile.Buttons.Default is not set, an error is returned.
 func (m *Manager) getAudioForButtonEvent(event listenertypes.ButtonEvent, persistentRandom bool, seed uint64) (*audio.Audio, error) {
 	m.mouseProfileLock.RLock()
 	defer m.mouseProfileLock.RUnlock()
@@ -149,54 +145,13 @@ func (m *Manager) getAudioForButtonEvent(event listenertypes.ButtonEvent, persis
 		return nil, fmt.Errorf("no mouse profile set")
 	}
 
-	var sourceID string
-	randomScope := fmt.Sprintf(
-		"mouse-source:%s:%s",
-		m.mouseProfile.Details.Name,
-		strings.ToLower(string(event.Button)),
-	)
-
 	if len(m.mouseProfile.Sources) < 1 {
 		return nil, fmt.Errorf("no sources found for mouse profile")
 	}
 
-	// Check if button is in the Other section
-	found := false
-	for _, b := range m.mouseProfile.Buttons.Other {
-		if b.Buttons == nil || len(*b.Buttons) == 0 {
-			continue
-		}
-
-		if lo.ContainsBy(*b.Buttons, func(button string) bool {
-			return strings.EqualFold(button, string(event.Button))
-		}) {
-			// Source value can either be a string or a slice of strings.
-			switch sourceValue := b.Sound.(type) {
-			case string: // Single source ID
-				sourceID = sourceValue
-			case []any: // Multiple source IDs, pick a random one.
-				index := chooseIndex(len(sourceValue), persistentRandom, seed, randomScope+":other-any")
-				sourceID = sourceValue[index].(string)
-			case []string: // Multiple source IDs, pick a random one.
-				index := chooseIndex(len(sourceValue), persistentRandom, seed, randomScope+":other")
-				sourceID = sourceValue[index]
-			default:
-				return nil, fmt.Errorf("invalid sound source value: %T", sourceValue)
-			}
-			found = true
-			break
-		}
-	}
-
-	// If not found in Other, use Default
-	if !found {
-		if len(m.mouseProfile.Buttons.Default) > 0 {
-			sourceID = m.mouseProfile.Buttons.Default
-		} else {
-			// Use a random source.
-			index := chooseIndex(len(m.mouseProfile.Sources), persistentRandom, seed, randomScope+":fallback")
-			sourceID = m.mouseProfile.Sources[index].ID
-		}
+	sourceID, err := m.pickMouseSourceID(m.mouseProfile, event, persistentRandom, seed)
+	if err != nil {
+		return nil, err
 	}
 
 	sourceConfig, ok := m.mouseProfileSources[sourceID]

@@ -11,8 +11,8 @@ import (
 	"github.com/wailsapp/wails/v2/pkg/options"
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 
-	kbs "github.com/keyboard-sounds/keyboardsounds-pro/backend"
-	"github.com/keyboard-sounds/keyboardsounds-pro/backend/manager"
+	kbs "github.com/RaSan147/keyboardsounds-pro/backend"
+	"github.com/RaSan147/keyboardsounds-pro/backend/manager"
 )
 
 var (

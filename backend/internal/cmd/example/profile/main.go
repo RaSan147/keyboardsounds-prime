@@ -4,7 +4,7 @@ import (
 	_ "embed"
 	"fmt"
 
-	"github.com/keyboard-sounds/keyboardsounds-pro/backend/profile"
+	"github.com/RaSan147/keyboardsounds-pro/backend/profile"
 )
 
 func main() {

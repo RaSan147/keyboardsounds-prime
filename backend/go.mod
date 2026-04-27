@@ -1,4 +1,4 @@
-module github.com/keyboard-sounds/keyboardsounds-pro/backend
+module github.com/RaSan147/keyboardsounds-pro/backend
 
 go 1.25.4
 

@@ -1,13 +1,9 @@
 ## Privacy Policy
 
-Keyboard Sounds Pro respects your privacy and collects only minimal, non-personal information required to understand general app usage.
+Keyboard Sounds Pro does not collect usage telemetry, analytics, or tracking identifiers.
 
-The application records Daily Active Users (DAU) for the purpose of measuring how many systems use the app each day. To do this, the app generates a random identifier unique to each installation. This identifier contains no personal information and cannot be used to identify you.
+The application does not transmit personally identifiable information to third-party analytics services.
 
-Keyboard Sounds Pro does not collect, store, or transmit any personally identifiable information, including but not limited to names, email addresses, IP addresses, or system files.
+When you enable update notifications, the application may contact GitHub’s public API to compare your installed version with the latest release. That request does not include a unique installation identifier.
 
-The collected usage data is used solely to understand overall application usage and improve the software.
-
-No data collected by Keyboard Sounds Pro is sold, shared, or used for advertising.
-
-By using Keyboard Sounds Pro, you agree to the collection of this minimal anonymous usage information.
+Optional links in the app (for example Discord or GitHub) open in your browser only when you choose them.

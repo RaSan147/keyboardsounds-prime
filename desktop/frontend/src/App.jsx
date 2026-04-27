@@ -1,10 +1,10 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { Box, Divider, Fade, IconButton, Tooltip, Typography } from '@mui/material';
 import WarningAmberIcon from '@mui/icons-material/WarningAmber';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import { TitleBar, Sidebar } from './components/layout';
 import { AudioEffectsPage, ApplicationRulesPage, LibraryPage, SettingsPage, PlaceholderPage, CommunityPage, ProfileBuilderPage, HotkeysPage, OSKHelperPage } from './pages';
-import { defaultEqualizerBands } from './constants';
+import { defaultEqualizerBands, resolveEqualizerPresetKey } from './constants';
 import { GetState, Enable, Disable, SetKeyboardVolume, SetMouseVolume, SetDefaultKeyboardProfile, SetDefaultMouseProfile, ClearDefaultKeyboardProfile, ClearDefaultMouseProfile, ToggleMuteKeyboard, ToggleMuteMouse, MuteKeyboard, UnmuteKeyboard, MuteMouse, UnmuteMouse } from '../wailsjs/go/app/StatusPanel';
 import { ListRules, UpsertRule, RemoveRule, ToggleRule, UpdateRuleProfiles, BrowseForExecutable, GetNotifyOnMinimize, SetNotifyOnMinimize, GetNotifyOnUpdate, SetNotifyOnUpdate, GetStartPlayingOnLaunch, SetStartPlayingOnLaunch, GetStartHidden, SetStartHidden, GetSystemTrayEnabled, SetSystemTrayEnabled, GetCustomTitleBarEnabled, SetCustomTitleBarEnabled, GetHideStatusBoxDefaultProfile, SetHideStatusBoxDefaultProfile } from '../wailsjs/go/app/AppRules';
 import { IsFedora } from '../wailsjs/go/app/FedoraCheck';
@@ -14,7 +14,6 @@ import { GetState as GetLibraryState, DeleteProfile, OpenProfileFolder, ImportPr
 import { EventsOn, Environment } from '../wailsjs/runtime/runtime';
 import { getMenuItemsForPlatform } from './constants';
 import { AddRuleModal } from './components/rules';
-import { initializeAnalytics } from './utils/analytics';
 import './App.css';
 
 // Convert null/undefined to "None" for UI display
@@ -22,6 +21,36 @@ const profileToDisplay = (profile) => profile ?? 'None';
 // Convert "None" to null for backend
 const displayToProfile = (display) => display === 'None' ? null : display;
 const generateRandomSeed = () => Math.floor(Math.random() * 4294967295);
+
+function eqConfigToBands(config = {}) {
+  return [
+    { freq: 60, gain: config.hz60 ?? 0 },
+    { freq: 170, gain: config.hz170 ?? 0 },
+    { freq: 310, gain: config.hz310 ?? 0 },
+    { freq: 600, gain: config.hz600 ?? 0 },
+    { freq: 1000, gain: config.hz1k ?? 0 },
+    { freq: 3000, gain: config.hz3k ?? 0 },
+    { freq: 6000, gain: config.hz6k ?? 0 },
+    { freq: 12000, gain: config.hz12k ?? 0 },
+    { freq: 14000, gain: config.hz14k ?? 0 },
+    { freq: 16000, gain: config.hz16k ?? 0 },
+  ];
+}
+
+function bandsToEqConfig(bands) {
+  return {
+    hz60: bands[0]?.gain ?? 0,
+    hz170: bands[1]?.gain ?? 0,
+    hz310: bands[2]?.gain ?? 0,
+    hz600: bands[3]?.gain ?? 0,
+    hz1k: bands[4]?.gain ?? 0,
+    hz3k: bands[5]?.gain ?? 0,
+    hz6k: bands[6]?.gain ?? 0,
+    hz12k: bands[7]?.gain ?? 0,
+    hz14k: bands[8]?.gain ?? 0,
+    hz16k: bands[9]?.gain ?? 0,
+  };
+}
 
 function App() {
   // Navigation state
@@ -165,9 +194,6 @@ function App() {
         if (showInputGroupWarning) {
           setInputGroupWarningOpen(true);
         }
-        
-        // Initialize analytics tracking (sends ping if needed and schedules future pings)
-        initializeAnalytics();
       } catch (error) {
         console.error('Failed to load initial state:', error);
       } finally {
@@ -329,37 +355,21 @@ function App() {
   const [pitchShiftEnabledMouse, setPitchShiftEnabledMouseState] = useState(false);
   const [pitchRangeMouse, setPitchRangeMouseState] = useState([-3, 3]);
   const [pitchPersistentRandomEnabledMouse, setPitchPersistentRandomEnabledMouseState] = useState(false);
+  const [pitchPersistentRandomSeedMouse, setPitchPersistentRandomSeedMouseState] = useState(generateRandomSeed);
   const [equalizerEnabledMouse, setEqualizerEnabledMouseState] = useState(false);
   const [equalizerBandsMouse, setEqualizerBandsMouseState] = useState([...defaultEqualizerBands]);
   const [panEnabledMouse, setPanEnabledMouseState] = useState(false);
 
-  // Helper to convert backend equalizer config to frontend bands format
-  const eqConfigToBands = (config) => [
-    { freq: 60, gain: config.hz60 || 0 },
-    { freq: 170, gain: config.hz170 || 0 },
-    { freq: 310, gain: config.hz310 || 0 },
-    { freq: 600, gain: config.hz600 || 0 },
-    { freq: 1000, gain: config.hz1k || 0 },
-    { freq: 3000, gain: config.hz3k || 0 },
-    { freq: 6000, gain: config.hz6k || 0 },
-    { freq: 12000, gain: config.hz12k || 0 },
-    { freq: 14000, gain: config.hz14k || 0 },
-    { freq: 16000, gain: config.hz16k || 0 },
-  ];
+  const keyboardEqPresetKey = useMemo(() => resolveEqualizerPresetKey(equalizerBands), [equalizerBands]);
+  const mouseEqPresetKey = useMemo(() => resolveEqualizerPresetKey(equalizerBandsMouse), [equalizerBandsMouse]);
 
-  // Helper to convert frontend bands format to backend equalizer config
-  const bandsToEqConfig = (bands) => ({
-    hz60: bands[0]?.gain || 0,
-    hz170: bands[1]?.gain || 0,
-    hz310: bands[2]?.gain || 0,
-    hz600: bands[3]?.gain || 0,
-    hz1k: bands[4]?.gain || 0,
-    hz3k: bands[5]?.gain || 0,
-    hz6k: bands[6]?.gain || 0,
-    hz12k: bands[7]?.gain || 0,
-    hz14k: bands[8]?.gain || 0,
-    hz16k: bands[9]?.gain || 0,
-  });
+  const persistKeyboardEqualizer = useCallback(async (enabled, bands) => {
+    await SetKeyboardEqualizer(enabled, bandsToEqConfig(bands), resolveEqualizerPresetKey(bands));
+  }, []);
+
+  const persistMouseEqualizer = useCallback(async (enabled, bands) => {
+    await SetMouseEqualizer(enabled, bandsToEqConfig(bands), resolveEqualizerPresetKey(bands));
+  }, []);
 
   // Load audio effects state from backend
   useEffect(() => {
@@ -371,8 +381,7 @@ function App() {
         setPitchShiftEnabledState(state.keyboardPitchShift.enabled);
         setPitchRangeState([state.keyboardPitchShift.lower || -3, state.keyboardPitchShift.upper || 3]);
         setPitchPersistentRandomEnabledState(Boolean(state.keyboardPitchShift.persistentRandom));
-        const sharedSeed = Number(state.keyboardPitchShift.seed) || Number(state.mousePitchShift.seed) || generateRandomSeed();
-        setPitchPersistentRandomSeedState(sharedSeed);
+        setPitchPersistentRandomSeedState(Number(state.keyboardPitchShift.seed) || generateRandomSeed());
         
         // Keyboard pan
         setPanEnabledState(state.keyboardPan.enabled);
@@ -383,23 +392,20 @@ function App() {
         
         // Keyboard equalizer
         setEqualizerEnabledState(state.keyboardEqualizer.enabled);
-        if (state.keyboardEqualizer.config) {
-          setEqualizerBandsState(eqConfigToBands(state.keyboardEqualizer.config));
-        }
+        setEqualizerBandsState(eqConfigToBands(state.keyboardEqualizer.config));
         
         // Mouse pitch shift
         setPitchShiftEnabledMouseState(state.mousePitchShift.enabled);
         setPitchRangeMouseState([state.mousePitchShift.lower || -3, state.mousePitchShift.upper || 3]);
         setPitchPersistentRandomEnabledMouseState(Boolean(state.mousePitchShift.persistentRandom));
+        setPitchPersistentRandomSeedMouseState(Number(state.mousePitchShift.seed) || generateRandomSeed());
         
         // Mouse pan
         setPanEnabledMouseState(state.mousePan.enabled);
         
         // Mouse equalizer
         setEqualizerEnabledMouseState(state.mouseEqualizer.enabled);
-        if (state.mouseEqualizer.config) {
-          setEqualizerBandsMouseState(eqConfigToBands(state.mouseEqualizer.config));
-        }
+        setEqualizerBandsMouseState(eqConfigToBands(state.mouseEqualizer.config));
       } catch (error) {
         console.error('Failed to load audio effects state:', error);
       }
@@ -439,14 +445,21 @@ function App() {
     const newSeed = generateRandomSeed();
     setPitchPersistentRandomSeedState(newSeed);
     try {
-      await Promise.all([
-        SetKeyboardPitchShift(pitchShiftEnabled, pitchRange[0], pitchRange[1], pitchPersistentRandomEnabled, newSeed),
-        SetMousePitchShift(pitchShiftEnabledMouse, pitchRangeMouse[0], pitchRangeMouse[1], pitchPersistentRandomEnabledMouse, newSeed),
-      ]);
+      await SetKeyboardPitchShift(pitchShiftEnabled, pitchRange[0], pitchRange[1], pitchPersistentRandomEnabled, newSeed);
     } catch (error) {
-      console.error('Failed to regenerate shared pitch seed:', error);
+      console.error('Failed to regenerate keyboard pitch seed:', error);
     }
-  }, [pitchShiftEnabled, pitchRange, pitchPersistentRandomEnabled, pitchShiftEnabledMouse, pitchRangeMouse, pitchPersistentRandomEnabledMouse]);
+  }, [pitchShiftEnabled, pitchRange, pitchPersistentRandomEnabled]);
+
+  const regeneratePitchPersistentRandomSeedMouse = useCallback(async () => {
+    const newSeed = generateRandomSeed();
+    setPitchPersistentRandomSeedMouseState(newSeed);
+    try {
+      await SetMousePitchShift(pitchShiftEnabledMouse, pitchRangeMouse[0], pitchRangeMouse[1], pitchPersistentRandomEnabledMouse, newSeed);
+    } catch (error) {
+      console.error('Failed to regenerate mouse pitch seed:', error);
+    }
+  }, [pitchShiftEnabledMouse, pitchRangeMouse, pitchPersistentRandomEnabledMouse]);
 
   // Keyboard pan handlers
   const setPanEnabled = useCallback(async (enabled) => {
@@ -483,48 +496,48 @@ function App() {
   const setEqualizerEnabled = useCallback(async (enabled) => {
     setEqualizerEnabledState(enabled);
     try {
-      await SetKeyboardEqualizer(enabled, bandsToEqConfig(equalizerBands));
+      await persistKeyboardEqualizer(enabled, equalizerBands);
     } catch (error) {
       console.error('Failed to set keyboard equalizer:', error);
     }
-  }, [equalizerBands]);
+  }, [equalizerBands, persistKeyboardEqualizer]);
 
   const setEqualizerBands = useCallback(async (bands) => {
     setEqualizerBandsState(bands);
     try {
-      await SetKeyboardEqualizer(equalizerEnabled, bandsToEqConfig(bands));
+      await persistKeyboardEqualizer(equalizerEnabled, bands);
     } catch (error) {
       console.error('Failed to set keyboard equalizer bands:', error);
     }
-  }, [equalizerEnabled]);
+  }, [equalizerEnabled, persistKeyboardEqualizer]);
 
   // Mouse pitch shift handlers
   const setPitchShiftEnabledMouse = useCallback(async (enabled) => {
     setPitchShiftEnabledMouseState(enabled);
     try {
-      await SetMousePitchShift(enabled, pitchRangeMouse[0], pitchRangeMouse[1], pitchPersistentRandomEnabledMouse, pitchPersistentRandomSeed);
+      await SetMousePitchShift(enabled, pitchRangeMouse[0], pitchRangeMouse[1], pitchPersistentRandomEnabledMouse, pitchPersistentRandomSeedMouse);
     } catch (error) {
       console.error('Failed to set mouse pitch shift:', error);
     }
-  }, [pitchRangeMouse, pitchPersistentRandomEnabledMouse, pitchPersistentRandomSeed]);
+  }, [pitchRangeMouse, pitchPersistentRandomEnabledMouse, pitchPersistentRandomSeedMouse]);
 
   const setPitchRangeMouse = useCallback(async (range) => {
     setPitchRangeMouseState(range);
     try {
-      await SetMousePitchShift(pitchShiftEnabledMouse, range[0], range[1], pitchPersistentRandomEnabledMouse, pitchPersistentRandomSeed);
+      await SetMousePitchShift(pitchShiftEnabledMouse, range[0], range[1], pitchPersistentRandomEnabledMouse, pitchPersistentRandomSeedMouse);
     } catch (error) {
       console.error('Failed to set mouse pitch range:', error);
     }
-  }, [pitchShiftEnabledMouse, pitchPersistentRandomEnabledMouse, pitchPersistentRandomSeed]);
+  }, [pitchShiftEnabledMouse, pitchPersistentRandomEnabledMouse, pitchPersistentRandomSeedMouse]);
 
   const setPitchPersistentRandomEnabledMouse = useCallback(async (enabled) => {
     setPitchPersistentRandomEnabledMouseState(enabled);
     try {
-      await SetMousePitchShift(pitchShiftEnabledMouse, pitchRangeMouse[0], pitchRangeMouse[1], enabled, pitchPersistentRandomSeed);
+      await SetMousePitchShift(pitchShiftEnabledMouse, pitchRangeMouse[0], pitchRangeMouse[1], enabled, pitchPersistentRandomSeedMouse);
     } catch (error) {
       console.error('Failed to set mouse persistent random pitch:', error);
     }
-  }, [pitchShiftEnabledMouse, pitchRangeMouse, pitchPersistentRandomSeed]);
+  }, [pitchShiftEnabledMouse, pitchRangeMouse, pitchPersistentRandomSeedMouse]);
 
   // Mouse pan handler
   const setPanEnabledMouse = useCallback(async (enabled) => {
@@ -540,20 +553,20 @@ function App() {
   const setEqualizerEnabledMouse = useCallback(async (enabled) => {
     setEqualizerEnabledMouseState(enabled);
     try {
-      await SetMouseEqualizer(enabled, bandsToEqConfig(equalizerBandsMouse));
+      await persistMouseEqualizer(enabled, equalizerBandsMouse);
     } catch (error) {
       console.error('Failed to set mouse equalizer:', error);
     }
-  }, [equalizerBandsMouse]);
+  }, [equalizerBandsMouse, persistMouseEqualizer]);
 
   const setEqualizerBandsMouse = useCallback(async (bands) => {
     setEqualizerBandsMouseState(bands);
     try {
-      await SetMouseEqualizer(equalizerEnabledMouse, bandsToEqConfig(bands));
+      await persistMouseEqualizer(equalizerEnabledMouse, bands);
     } catch (error) {
       console.error('Failed to set mouse equalizer bands:', error);
     }
-  }, [equalizerEnabledMouse]);
+  }, [equalizerEnabledMouse, persistMouseEqualizer]);
   
   // Application rules state
   const [rules, setRules] = useState([]);
@@ -758,6 +771,7 @@ function App() {
             equalizerEnabled={equalizerEnabled}
             setEqualizerEnabled={setEqualizerEnabled}
             equalizerBands={equalizerBands}
+            equalizerPresetKey={keyboardEqPresetKey}
             setEqualizerBands={setEqualizerBands}
             pitchShiftEnabledMouse={pitchShiftEnabledMouse}
             setPitchShiftEnabledMouse={setPitchShiftEnabledMouse}
@@ -765,9 +779,12 @@ function App() {
             setPitchRangeMouse={setPitchRangeMouse}
             pitchPersistentRandomEnabledMouse={pitchPersistentRandomEnabledMouse}
             setPitchPersistentRandomEnabledMouse={setPitchPersistentRandomEnabledMouse}
+            pitchPersistentRandomSeedMouse={pitchPersistentRandomSeedMouse}
+            regeneratePitchPersistentRandomSeedMouse={regeneratePitchPersistentRandomSeedMouse}
             equalizerEnabledMouse={equalizerEnabledMouse}
             setEqualizerEnabledMouse={setEqualizerEnabledMouse}
             equalizerBandsMouse={equalizerBandsMouse}
+            equalizerPresetKeyMouse={mouseEqPresetKey}
             setEqualizerBandsMouse={setEqualizerBandsMouse}
             panEnabled={panEnabled}
             setPanEnabled={setPanEnabled}

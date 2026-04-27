@@ -6,8 +6,8 @@ import (
 	goRuntime "runtime"
 	"strings"
 
-	"github.com/keyboard-sounds/keyboardsounds-pro/backend/profile"
-	"github.com/keyboard-sounds/keyboardsounds-pro/backend/rules"
+	"github.com/RaSan147/keyboardsounds-pro/backend/profile"
+	"github.com/RaSan147/keyboardsounds-pro/backend/rules"
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 )
 

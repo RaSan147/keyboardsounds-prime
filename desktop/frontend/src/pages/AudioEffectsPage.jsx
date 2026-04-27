@@ -20,6 +20,7 @@ function AudioEffectsPage({
   equalizerEnabled,
   setEqualizerEnabled,
   equalizerBands,
+  equalizerPresetKey,
   setEqualizerBands,
   // Mouse settings
   pitchShiftEnabledMouse,
@@ -28,9 +29,12 @@ function AudioEffectsPage({
   setPitchRangeMouse,
   pitchPersistentRandomEnabledMouse,
   setPitchPersistentRandomEnabledMouse,
+  pitchPersistentRandomSeedMouse,
+  regeneratePitchPersistentRandomSeedMouse,
   equalizerEnabledMouse,
   setEqualizerEnabledMouse,
   equalizerBandsMouse,
+  equalizerPresetKeyMouse,
   setEqualizerBandsMouse,
   // Pan settings - Keyboard
   panEnabled,
@@ -103,8 +107,8 @@ function AudioEffectsPage({
         setPitchRange={isKeyboard ? setPitchRange : setPitchRangeMouse}
         persistentRandomEnabled={isKeyboard ? pitchPersistentRandomEnabled : pitchPersistentRandomEnabledMouse}
         setPersistentRandomEnabled={isKeyboard ? setPitchPersistentRandomEnabled : setPitchPersistentRandomEnabledMouse}
-        persistentRandomSeed={pitchPersistentRandomSeed}
-        regeneratePersistentRandomSeed={regeneratePitchPersistentRandomSeed}
+        persistentRandomSeed={isKeyboard ? pitchPersistentRandomSeed : pitchPersistentRandomSeedMouse}
+        regeneratePersistentRandomSeed={isKeyboard ? regeneratePitchPersistentRandomSeed : regeneratePitchPersistentRandomSeedMouse}
       />
 
       {/* Equalizer Section */}
@@ -112,6 +116,7 @@ function AudioEffectsPage({
         enabled={isKeyboard ? equalizerEnabled : equalizerEnabledMouse}
         setEnabled={isKeyboard ? setEqualizerEnabled : setEqualizerEnabledMouse}
         bands={isKeyboard ? equalizerBands : equalizerBandsMouse}
+        presetKey={isKeyboard ? equalizerPresetKey : equalizerPresetKeyMouse}
         setBands={isKeyboard ? setEqualizerBands : setEqualizerBandsMouse}
       />
 

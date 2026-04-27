@@ -6,10 +6,10 @@ import (
 	"io"
 	"log/slog"
 
-	"github.com/keyboard-sounds/keyboardsounds-pro/backend/audio"
-	"github.com/keyboard-sounds/keyboardsounds-pro/backend/key"
-	"github.com/keyboard-sounds/keyboardsounds-pro/backend/listener"
-	"github.com/keyboard-sounds/keyboardsounds-pro/backend/listener/listenertypes"
+	"github.com/RaSan147/keyboardsounds-pro/backend/audio"
+	"github.com/RaSan147/keyboardsounds-pro/backend/key"
+	"github.com/RaSan147/keyboardsounds-pro/backend/listener"
+	"github.com/RaSan147/keyboardsounds-pro/backend/listener/listenertypes"
 
 	_ "embed"
 )

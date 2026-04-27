@@ -2,15 +2,15 @@ module desktop
 
 go 1.25.4
 
-replace github.com/keyboard-sounds/keyboardsounds-pro/backend => ../backend
+replace github.com/RaSan147/keyboardsounds-pro/backend => ../backend
 
 require (
 	fyne.io/systray v1.12.0
+	github.com/RaSan147/keyboardsounds-pro/backend v0.2.1
 	github.com/emersion/go-autostart v0.0.0-20250403115856-34830d6457d2
 	github.com/gen2brain/beeep v0.11.2
 	github.com/go-ole/go-ole v1.3.0
 	github.com/google/uuid v1.6.0
-	github.com/keyboard-sounds/keyboardsounds-pro/backend v0.2.1
 	github.com/otiai10/copy v1.14.1
 	github.com/wailsapp/wails/v2 v2.12.0
 	golang.org/x/sys v0.30.0

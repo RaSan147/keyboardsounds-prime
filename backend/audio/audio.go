@@ -53,9 +53,9 @@ func NewAudio(formatType AudioFormat, file io.ReadCloser) (*Audio, error) {
 
 // AudioPlayer is an interface for playing audio files.
 type AudioPlayer interface {
-	// Play plays the audio file for the given audio. It should be non-blocking, and can potentially return an error before
-	// triggering the asynchronous playback.
 	Play(audio *Audio, effects EffectsConfig) error
+	// RecoverPlayback resumes the underlying output device after suspend or driver loss; no-op before first Play.
+	RecoverPlayback() error
 }
 
 // Buffer duration for the speaker (10ms provides low latency)
@@ -96,6 +96,19 @@ func (a *audioPlayerImpl) ensureInitialized() error {
 	}
 
 	a.initialized = true
+	return nil
+}
+
+func (a *audioPlayerImpl) RecoverPlayback() error {
+	a.initMutex.Lock()
+	defer a.initMutex.Unlock()
+	if !a.initialized {
+		return nil
+	}
+	if err := speaker.Resume(); err != nil {
+		return err
+	}
+	speaker.Clear()
 	return nil
 }
 

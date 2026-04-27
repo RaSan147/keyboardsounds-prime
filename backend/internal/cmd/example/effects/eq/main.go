@@ -4,9 +4,9 @@ import (
 	"log/slog"
 	"time"
 
-	kbs "github.com/keyboard-sounds/keyboardsounds-pro/backend"
-	"github.com/keyboard-sounds/keyboardsounds-pro/backend/audio"
-	"github.com/keyboard-sounds/keyboardsounds-pro/backend/manager"
+	kbs "github.com/RaSan147/keyboardsounds-pro/backend"
+	"github.com/RaSan147/keyboardsounds-pro/backend/audio"
+	"github.com/RaSan147/keyboardsounds-pro/backend/manager"
 )
 
 func main() {
@@ -33,7 +33,7 @@ func main() {
 		Hz12k: -2,
 		Hz14k: -2,
 		Hz16k: -2,
-	})
+	}, "bassBoost")
 
 	time.Sleep(5 * time.Second)
 
@@ -49,10 +49,10 @@ func main() {
 		Hz12k: 6,
 		Hz14k: 5,
 		Hz16k: 4,
-	})
+	}, "trebleBoost")
 
 	time.Sleep(5 * time.Second)
-	mgr.SetKeyboardAudioEqualizer(false, audio.EqualizerConfig{})
+	mgr.SetKeyboardAudioEqualizer(false, audio.EqualizerConfig{}, "")
 
 	slog.Info("Waiting for terminate...")
 	select {}

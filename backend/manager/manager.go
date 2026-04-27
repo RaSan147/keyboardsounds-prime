@@ -11,21 +11,19 @@ import (
 	"sync"
 	"time"
 
-	"github.com/keyboard-sounds/keyboardsounds-pro/backend/audio"
-	"github.com/keyboard-sounds/keyboardsounds-pro/backend/hotkeys"
-	"github.com/keyboard-sounds/keyboardsounds-pro/backend/key"
-	"github.com/keyboard-sounds/keyboardsounds-pro/backend/listener"
-	"github.com/keyboard-sounds/keyboardsounds-pro/backend/oskhelpers"
-	"github.com/keyboard-sounds/keyboardsounds-pro/backend/profile"
-	"github.com/keyboard-sounds/keyboardsounds-pro/backend/rules"
+	"github.com/RaSan147/keyboardsounds-pro/backend/audio"
+	"github.com/RaSan147/keyboardsounds-pro/backend/hotkeys"
+	"github.com/RaSan147/keyboardsounds-pro/backend/key"
+	"github.com/RaSan147/keyboardsounds-pro/backend/listener"
+	"github.com/RaSan147/keyboardsounds-pro/backend/oskhelpers"
+	"github.com/RaSan147/keyboardsounds-pro/backend/profile"
+	"github.com/RaSan147/keyboardsounds-pro/backend/rules"
 	"github.com/samber/lo"
 )
 
 var (
 	// ErrNoProfileSet is returned when no profile is set.
 	ErrNoProfileSet = fmt.Errorf("no profile set")
-	// ErrAlreadyEnabled is returned when the manager is already enabled.
-	ErrAlreadyEnabled = fmt.Errorf("manager is already enabled")
 	// ErrNotEnabled is returned when the manager is not enabled.
 	ErrNotEnabled = fmt.Errorf("manager is not enabled")
 	// ErrListenerNotImplemented is returned when the listener is not implemented for the current platform.
@@ -245,15 +243,15 @@ func NewManager(cfgDir string) (*Manager, error) {
 	return mgr, nil
 }
 
-// Enable starts the manager. If the manager is already enabled, it will return
-// an ErrAlreadyEnabled error.
+// Enable starts listeners and workers. Calling it while already enabled only
+// attempts to recover the audio output device (same as after resume from sleep).
 func (m *Manager) Enable() error {
 	m.enabledLock.Lock()
 	defer m.enabledLock.Unlock()
 
-	// Already enabled, return early.
 	if m.enabled {
-		return ErrAlreadyEnabled
+		m.recoverAudioOutput()
+		return nil
 	}
 
 	// Listener not implemented, return early.
@@ -304,7 +302,14 @@ func (m *Manager) Enable() error {
 	}
 
 	m.enabled = true
+	m.recoverAudioOutput()
 	return nil
+}
+
+func (m *Manager) recoverAudioOutput() {
+	if err := m.audioPlayer.RecoverPlayback(); err != nil {
+		slog.Warn("audio output recovery failed", "error", err)
+	}
 }
 
 // Disable stops the manager if it is running. If the manager is not enabled, it

@@ -1,10 +1,11 @@
 package manager
 
 import (
+	"fmt"
 	"log/slog"
 
-	"github.com/keyboard-sounds/keyboardsounds-pro/backend/profile"
-	"github.com/keyboard-sounds/keyboardsounds-pro/backend/rules"
+	"github.com/RaSan147/keyboardsounds-pro/backend/profile"
+	"github.com/RaSan147/keyboardsounds-pro/backend/rules"
 )
 
 // focusEventWorker processes focus events and updates the currentFocusAction.
@@ -44,80 +45,84 @@ func (m *Manager) focusEventWorker() {
 func (m *Manager) updateProfiles(newProfiles rules.Profiles) {
 	m.currentProfilesLock.RLock()
 	diff := m.currentProfiles.Diff(newProfiles)
-	slog.Info("Diff", "diff", diff)
 	m.currentProfilesLock.RUnlock()
 
-	var (
-		ok                 bool
-		ruleValidated      bool = diff.ShouldUpdateKeyboard || diff.ShouldUpdateMouse
-		newKeyboardProfile *profile.Profile
-		newMouseProfile    *profile.Profile
-	)
+	if !diff.ShouldUpdateKeyboard && !diff.ShouldUpdateMouse {
+		return
+	}
 
-	if diff.ShouldUpdateKeyboard && newProfiles.Keyboard != nil {
-		newKeyboardProfile, ok = profile.FindProfileByName(*newProfiles.Keyboard)
-		if !ok {
-			slog.Error("application rule ignored: failed to find keyboard profile", "profile", *newProfiles.Keyboard)
-			ruleValidated = false
-		} else {
-			if newKeyboardProfile == nil {
-				slog.Error("application rule ignored: failed to find keyboard profile", "profile", *newProfiles.Keyboard)
-				ruleValidated = false
-			} else {
-				if newKeyboardProfile.Details.DeviceType != profile.DeviceTypeKeyboard {
-					slog.Error("application rule ignored: keyboard profile is not a keyboard profile", "profile", *newProfiles.Keyboard)
-					ruleValidated = false
-				}
-			}
+	var kb *profile.Profile
+	if diff.ShouldUpdateKeyboard {
+		var err error
+		kb, err = resolvedKeyboardProfile(newProfiles.Keyboard)
+		if err != nil {
+			slog.Error("focus rule skipped: keyboard profile", "error", err)
+			return
 		}
 	}
-	if ruleValidated && diff.ShouldUpdateMouse && newProfiles.Mouse != nil {
-		newMouseProfile, ok = profile.FindProfileByName(*newProfiles.Mouse)
-		if !ok {
-			slog.Error("application rule ignored: failed to find mouse profile", "profile", *newProfiles.Mouse)
-			ruleValidated = false
-		} else {
-			if newMouseProfile == nil {
-				slog.Error("application rule ignored: failed to find mouse profile", "profile", *newProfiles.Mouse)
-				ruleValidated = false
-			} else {
-				if newMouseProfile.Details.DeviceType != profile.DeviceTypeMouse {
-					slog.Error("application rule ignored: mouse profile is not a mouse profile", "profile", *newProfiles.Mouse)
-					ruleValidated = false
-				}
-			}
+
+	var ms *profile.Profile
+	if diff.ShouldUpdateMouse {
+		var err error
+		ms, err = resolvedMouseProfile(newProfiles.Mouse)
+		if err != nil {
+			slog.Error("focus rule skipped: mouse profile", "error", err)
+			return
 		}
 	}
 
 	if diff.ShouldUpdateKeyboard {
-		if newKeyboardProfile != nil {
-			slog.Info("Setting keyboard profile", "profile", *newKeyboardProfile)
-		} else {
-			slog.Info("Setting keyboard profile", "profile", "nil")
-		}
-		err := m.setKeyboardProfile(newKeyboardProfile)
-		if err != nil {
+		slog.Info("setting keyboard profile", "profile", profileLabel(kb))
+		if err := m.setKeyboardProfile(kb); err != nil {
 			slog.Error("failed to set keyboard profile", "error", err)
-			ruleValidated = false
+			return
 		}
 	}
 
 	if diff.ShouldUpdateMouse {
-		if newMouseProfile != nil {
-			slog.Info("Setting mouse profile", "profile", *newMouseProfile)
-		} else {
-			slog.Info("Setting mouse profile", "profile", "nil")
-		}
-		err := m.setMouseProfile(newMouseProfile)
-		if err != nil {
+		slog.Info("setting mouse profile", "profile", profileLabel(ms))
+		if err := m.setMouseProfile(ms); err != nil {
 			slog.Error("failed to set mouse profile", "error", err)
-			ruleValidated = false
+			return
 		}
 	}
 
-	if ruleValidated {
-		m.currentProfilesLock.Lock()
-		m.currentProfiles = newProfiles
-		m.currentProfilesLock.Unlock()
+	m.currentProfilesLock.Lock()
+	m.currentProfiles = newProfiles
+	m.currentProfilesLock.Unlock()
+}
+
+func resolvedKeyboardProfile(name *string) (*profile.Profile, error) {
+	if name == nil {
+		return nil, nil
 	}
+	p, ok := profile.FindProfileByName(*name)
+	if !ok || p == nil {
+		return nil, fmt.Errorf("not found: %q", *name)
+	}
+	if p.Details.DeviceType != profile.DeviceTypeKeyboard {
+		return nil, fmt.Errorf("not a keyboard profile: %q", *name)
+	}
+	return p, nil
+}
+
+func resolvedMouseProfile(name *string) (*profile.Profile, error) {
+	if name == nil {
+		return nil, nil
+	}
+	p, ok := profile.FindProfileByName(*name)
+	if !ok || p == nil {
+		return nil, fmt.Errorf("not found: %q", *name)
+	}
+	if p.Details.DeviceType != profile.DeviceTypeMouse {
+		return nil, fmt.Errorf("not a mouse profile: %q", *name)
+	}
+	return p, nil
+}
+
+func profileLabel(p *profile.Profile) string {
+	if p == nil {
+		return "none"
+	}
+	return p.Details.Name
 }

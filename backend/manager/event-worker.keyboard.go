@@ -6,10 +6,10 @@ import (
 	"math/rand"
 	"strings"
 
-	"github.com/keyboard-sounds/keyboardsounds-pro/backend/audio"
-	"github.com/keyboard-sounds/keyboardsounds-pro/backend/hotkeys"
-	"github.com/keyboard-sounds/keyboardsounds-pro/backend/key"
-	"github.com/keyboard-sounds/keyboardsounds-pro/backend/listener/listenertypes"
+	"github.com/RaSan147/keyboardsounds-pro/backend/audio"
+	"github.com/RaSan147/keyboardsounds-pro/backend/hotkeys"
+	"github.com/RaSan147/keyboardsounds-pro/backend/key"
+	"github.com/RaSan147/keyboardsounds-pro/backend/listener/listenertypes"
 	"github.com/samber/lo"
 )
 
@@ -109,7 +109,6 @@ func (m *Manager) playAudioForKeyEvent(e listenertypes.KeyEvent) {
 
 	fx := audio.EffectsConfig{}
 
-	// Apply pitch shift effect
 	if pitchShiftEnabled {
 		pitchCfg := &audio.PitchConfig{
 			SemitoneRange: [2]float64{pitchLower, pitchUpper},
@@ -126,34 +125,42 @@ func (m *Manager) playAudioForKeyEvent(e listenertypes.KeyEvent) {
 		fx.Pitch = pitchCfg
 	}
 
-	// Apply pan effect
 	m.keyboardPanConfig.Lock.RLock()
-	audioPanEnabled := m.keyboardPanConfig.Enabled
-	var panValue float64
-	switch m.keyboardPanConfig.PanType {
-	case PanTypeRandom:
-		if audioPanEnabled {
-			panValue = rand.Float64()*2 - 1
-		}
-	case PanTypeKeyPosition:
-		if audioPanEnabled && e.Key.GetPosition() != nil {
-			panValue = key.PanValueForKeyPosition(*e.Key.GetPosition(), m.keyboardPanConfig.MaxX)
-		}
-	}
-	fx.Pan = lo.Ternary(audioPanEnabled && panValue != 0, &audio.PanConfig{
-		Pan: panValue,
-	}, nil)
+	panEnabled := m.keyboardPanConfig.Enabled
+	panType := m.keyboardPanConfig.PanType
+	maxX := m.keyboardPanConfig.MaxX
 	m.keyboardPanConfig.Lock.RUnlock()
 
-	// Apply equalizer effect
-	m.keyboardEqualizerConfig.Lock.RLock()
-	fx.Equalizer = lo.Ternary(m.keyboardEqualizerConfig.Enabled, m.keyboardEqualizerConfig.Config.Copy(), nil)
-	m.keyboardEqualizerConfig.Lock.RUnlock()
+	if panEnabled {
+		var pan float64
+		switch panType {
+		case PanTypeRandom:
+			pan = rand.Float64()*2 - 1
+		case PanTypeKeyPosition:
+			if pos := e.Key.GetPosition(); pos != nil {
+				pan = key.PanValueForKeyPosition(*pos, maxX)
+			}
+		}
+		if pan != 0 {
+			fx.Pan = &audio.PanConfig{Pan: pan}
+		}
+	}
 
-	// Apply doppler effect
+	m.keyboardEqualizerConfig.Lock.RLock()
+	eqEnabled := m.keyboardEqualizerConfig.Enabled
+	eqConfig := m.keyboardEqualizerConfig.Config.Copy()
+	m.keyboardEqualizerConfig.Lock.RUnlock()
+	if eqEnabled {
+		fx.Equalizer = eqConfig
+	}
+
 	m.keyboardDopplerConfig.Lock.RLock()
-	fx.Doppler = lo.Ternary(m.keyboardDopplerConfig.Enabled, m.keyboardDopplerConfig.Config.Copy(), nil)
+	dopplerEnabled := m.keyboardDopplerConfig.Enabled
+	dopplerConfig := m.keyboardDopplerConfig.Config.Copy()
 	m.keyboardDopplerConfig.Lock.RUnlock()
+	if dopplerEnabled {
+		fx.Doppler = dopplerConfig
+	}
 
 	// Apply volume effect
 	m.keyboardVolumeLock.RLock()
@@ -168,12 +175,6 @@ func (m *Manager) playAudioForKeyEvent(e listenertypes.KeyEvent) {
 	}
 }
 
-// getAudioForKeyEvent gets the audio file for a given key event.
-//
-// The audio file is chosen based on the following priority:
-// 1. If the key is in the m.keyboardProfile.Keys.Other map, the audio file is chosen from the map.
-// 2. If the key is not in the m.keyboardProfile.Keys.Other map, the audio file is chosen randomly from the m.keyboardProfile.Keys.Default slice.
-// 3. If there are no audio files in the m.keyboardProfile.Keys.Other map or m.keyboardProfile.Keys.Default slice, a random souce will be selected.
 func (m *Manager) getAudioForKeyEvent(event listenertypes.KeyEvent, persistentRandom bool, seed uint64) (*audio.Audio, error) {
 	m.keyboardProfileLock.RLock()
 	defer m.keyboardProfileLock.RUnlock()
@@ -186,53 +187,9 @@ func (m *Manager) getAudioForKeyEvent(event listenertypes.KeyEvent, persistentRa
 		return nil, fmt.Errorf("no sources found for keyboard profile")
 	}
 
-	var sourceID string
-	randomScope := fmt.Sprintf(
-		"keyboard-source:%s:%d:%s",
-		m.keyboardProfile.Details.Name,
-		event.Key.Code,
-		strings.ToLower(event.Key.Name),
-	)
-
-	// Check if an "other" config exists for this key.
-	if len(m.keyboardProfile.Keys.Other) > 0 {
-		for _, k := range m.keyboardProfile.Keys.Other {
-			if k.Keys == nil || len(*k.Keys) == 0 {
-				continue
-			}
-
-			if lo.ContainsBy(*k.Keys, func(key string) bool {
-				return strings.EqualFold(key, event.Key.Name) || strings.EqualFold(key, fmt.Sprintf("%d", event.Key.Code))
-			}) {
-				// Source value can either be a string or a slice of strings.
-				switch sourceValue := k.Sound.(type) {
-				case string: // Single source ID
-					sourceID = sourceValue
-				case []any: // Multiple source IDs, pick a random one.
-					index := chooseIndex(len(sourceValue), persistentRandom, seed, randomScope+":other-any")
-					sourceID = sourceValue[index].(string)
-				case []string: // Multiple source IDs, pick a random one.
-					index := chooseIndex(len(sourceValue), persistentRandom, seed, randomScope+":other")
-					sourceID = sourceValue[index]
-				default:
-					return nil, fmt.Errorf("invalid sound source value: %T", sourceValue)
-				}
-			}
-		}
-	}
-
-	// Attempt to pick from the default sources, if any are configured.
-	if sourceID == "" {
-		if len(m.keyboardProfile.Keys.Default) > 0 {
-			index := chooseIndex(len(m.keyboardProfile.Keys.Default), persistentRandom, seed, randomScope+":default")
-			sourceID = m.keyboardProfile.Keys.Default[index]
-		}
-	}
-
-	// Fall back on using a random source from the sources list.
-	if sourceID == "" {
-		index := chooseIndex(len(m.keyboardProfile.Sources), persistentRandom, seed, randomScope+":fallback")
-		sourceID = m.keyboardProfile.Sources[index].ID
+	sourceID, err := m.pickKeyboardSourceID(m.keyboardProfile, event, persistentRandom, seed)
+	if err != nil {
+		return nil, err
 	}
 
 	sourceConfig, ok := m.keyboardProfileSources[sourceID]

@@ -122,7 +122,7 @@ func NewWailsConfig() *wailsConfig {
 	return &config
 }
 
-var latestReleaseURL = "https://api.github.com/repos/keyboard-sounds/keyboardsounds-pro/releases/latest"
+var latestReleaseURL = "https://api.github.com/repos/RaSan147/keyboardsounds-pro/releases/latest"
 
 type UpdateDetails struct {
 	CurrentVersion  string `json:"-"`

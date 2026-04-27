@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"sync"
 
-	"github.com/keyboard-sounds/keyboardsounds-pro/backend/key"
+	"github.com/RaSan147/keyboardsounds-pro/backend/key"
 	"gopkg.in/yaml.v2"
 )
 

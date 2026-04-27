@@ -3,8 +3,8 @@ package hotkeys
 import (
 	"fmt"
 
-	"github.com/keyboard-sounds/keyboardsounds-pro/backend/key"
-	"github.com/keyboard-sounds/keyboardsounds-pro/backend/listener/listenertypes"
+	"github.com/RaSan147/keyboardsounds-pro/backend/key"
+	"github.com/RaSan147/keyboardsounds-pro/backend/listener/listenertypes"
 	"github.com/samber/lo"
 )
 

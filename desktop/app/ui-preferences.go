@@ -7,17 +7,11 @@ import (
 	"sync"
 	"time"
 
-	"github.com/google/uuid"
-	kbs "github.com/keyboard-sounds/keyboardsounds-pro/backend"
-	"github.com/keyboard-sounds/keyboardsounds-pro/backend/audio"
-	"github.com/keyboard-sounds/keyboardsounds-pro/backend/manager"
-	"github.com/keyboard-sounds/keyboardsounds-pro/backend/oskhelpers"
+	kbs "github.com/RaSan147/keyboardsounds-pro/backend"
+	"github.com/RaSan147/keyboardsounds-pro/backend/audio"
+	"github.com/RaSan147/keyboardsounds-pro/backend/manager"
+	"github.com/RaSan147/keyboardsounds-pro/backend/oskhelpers"
 )
-
-type Analytics struct {
-	AnalyticsID  uuid.UUID `json:"analyticsID"`
-	LastPingTime time.Time `json:"lastPingTime"`
-}
 
 // AudioEffectsPreferences stores persisted audio effects settings
 type AudioEffectsPreferences struct {
@@ -65,7 +59,6 @@ type UIPreferences struct {
 	Volume                      VolumePreferences       `json:"volume"`
 	OSKHelper                   OSKHelperPreferences    `json:"oskHelper"`
 	UpdateNotifiedAndIgnored    string                  `json:"updateNotifiedAndIgnored"`
-	Analytics                   Analytics               `json:"analytics"`
 }
 
 var (
@@ -116,10 +109,6 @@ func loadUIPreferences() {
 			DismissAfter:      1000,
 			MonitorIndex:      0,
 		},
-		Analytics: Analytics{
-			AnalyticsID:  uuid.New(),
-			LastPingTime: time.Time{}, // Never pinged before
-		},
 	}
 
 	data, err := os.ReadFile(uiPrefsPath)
@@ -169,7 +158,7 @@ func ApplyAudioEffectsFromPreferences() {
 		effects.KeyboardPitchShift.Seed,
 	)
 	mgr.SetKeyboardAudioPan(effects.KeyboardPan.Enabled, manager.PanType(effects.KeyboardPan.PanType), effects.KeyboardPan.MaxX)
-	mgr.SetKeyboardAudioEqualizer(effects.KeyboardEqualizer.Enabled, effects.KeyboardEqualizer.Config)
+	mgr.SetKeyboardAudioEqualizer(effects.KeyboardEqualizer.Enabled, effects.KeyboardEqualizer.Config, effects.KeyboardEqualizer.Preset)
 
 	// Apply mouse settings
 	mgr.SetMouseAudioPitchShift(
@@ -180,7 +169,7 @@ func ApplyAudioEffectsFromPreferences() {
 		effects.MousePitchShift.Seed,
 	)
 	mgr.SetMouseAudioPan(effects.MousePan.Enabled)
-	mgr.SetMouseAudioEqualizer(effects.MouseEqualizer.Enabled, effects.MouseEqualizer.Config)
+	mgr.SetMouseAudioEqualizer(effects.MouseEqualizer.Enabled, effects.MouseEqualizer.Config, effects.MouseEqualizer.Preset)
 }
 
 // ApplyVolumeFromPreferences applies the saved volume settings to the manager
@@ -222,27 +211,21 @@ func SaveAudioEffectsToPreferences() error {
 	// Get current state from manager
 	kbPitchEnabled, kbPitchLower, kbPitchUpper, kbPitchPersistentRandom, kbPitchSeed := mgr.GetKeyboardAudioPitchShift()
 	kbPanEnabled, kbPanType, kbPanMaxX := mgr.GetKeyboardAudioPan()
-	kbEqEnabled, kbEqConfig := mgr.GetKeyboardAudioEqualizer()
-	if kbEqConfig == nil {
-		kbEqConfig = &audio.EqualizerConfig{}
-	}
+	kbEqEnabled, kbEqConfig, kbEqPreset := mgr.GetKeyboardAudioEqualizer()
 
 	msPitchEnabled, msPitchLower, msPitchUpper, msPitchPersistentRandom, msPitchSeed := mgr.GetMouseAudioPitchShift()
 	msPanEnabled := mgr.GetMouseAudioPan()
-	msEqEnabled, msEqConfig := mgr.GetMouseAudioEqualizer()
-	if msEqConfig == nil {
-		msEqConfig = &audio.EqualizerConfig{}
-	}
+	msEqEnabled, msEqConfig, msEqPreset := mgr.GetMouseAudioEqualizer()
 
 	// Update preferences (need write lock for this part)
 	uiPrefsLock.Lock()
 	uiPrefs.AudioEffects = AudioEffectsPreferences{
 		KeyboardPitchShift: PitchShiftState{Enabled: kbPitchEnabled, Lower: kbPitchLower, Upper: kbPitchUpper, PersistentRandom: kbPitchPersistentRandom, Seed: kbPitchSeed},
 		KeyboardPan:        PanState{Enabled: kbPanEnabled, PanType: string(kbPanType), MaxX: kbPanMaxX},
-		KeyboardEqualizer:  EqualizerState{Enabled: kbEqEnabled, Config: *kbEqConfig},
+		KeyboardEqualizer:  EqualizerState{Enabled: kbEqEnabled, Config: *kbEqConfig, Preset: kbEqPreset},
 		MousePitchShift:    PitchShiftState{Enabled: msPitchEnabled, Lower: msPitchLower, Upper: msPitchUpper, PersistentRandom: msPitchPersistentRandom, Seed: msPitchSeed},
 		MousePan:           MousePanState{Enabled: msPanEnabled},
-		MouseEqualizer:     EqualizerState{Enabled: msEqEnabled, Config: *msEqConfig},
+		MouseEqualizer:     EqualizerState{Enabled: msEqEnabled, Config: *msEqConfig, Preset: msEqPreset},
 	}
 	uiPrefsLock.Unlock()
 
@@ -425,34 +408,6 @@ func SetUpdateNotifiedAndIgnored(updateNotifiedAndIgnored string) error {
 	uiPrefsLock.Unlock()
 
 	return saveUIPreferences()
-}
-
-func UpdateAnalyticsLastPingTime() error {
-	uiPrefsLock.Lock()
-	uiPrefs.Analytics.LastPingTime = time.Now()
-	uiPrefsLock.Unlock()
-
-	return saveUIPreferences()
-}
-
-func GetAnalyticsID() string {
-	uiPrefsLock.RLock()
-	defer uiPrefsLock.RUnlock()
-
-	if uiPrefs == nil {
-		return ""
-	}
-	return uiPrefs.Analytics.AnalyticsID.String()
-}
-
-func GetAnalyticsLastPingTimeMS() int64 {
-	uiPrefsLock.RLock()
-	defer uiPrefsLock.RUnlock()
-
-	if uiPrefs == nil {
-		return 0
-	}
-	return uiPrefs.Analytics.LastPingTime.Unix() * 1000 // Convert to milliseconds
 }
 
 // ApplyOSKHelperFromPreferences applies the saved OSK Helper settings to the manager

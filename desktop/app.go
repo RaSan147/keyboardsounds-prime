@@ -73,16 +73,9 @@ func (a *App) ShouldShowInputGroupWarning() bool {
 	return err == nil && !inInputGroup
 }
 
-func (a *App) GetAnalyticsID() string {
-	return app.GetAnalyticsID()
-}
-
-func (a *App) GetAnalyticsLastPingTimeMS() int64 {
-	return app.GetAnalyticsLastPingTimeMS()
-}
-
-func (a *App) UpdateAnalyticsLastPingTime() error {
-	return app.UpdateAnalyticsLastPingTime()
+// GetGitHubRepoSummary fetches public star/fork counts for the source repository (Settings → Application Details).
+func (a *App) GetGitHubRepoSummary() (*app.GitHubRepoSummary, error) {
+	return app.FetchGitHubRepoSummary()
 }
 
 // CloseApplication exits the app completely. Used when changing settings that

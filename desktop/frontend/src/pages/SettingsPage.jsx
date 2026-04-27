@@ -9,6 +9,7 @@ import { GlassCard, PageHeader } from '../components/common';
 import { greenSwitchStyle } from '../constants';
 import { useTheme } from '../context';
 import { GetVersion } from '../../wailsjs/go/main/wailsConfig';
+import { GetGitHubRepoSummary } from '../../wailsjs/go/main/App';
 import { IsUpdateAvailable, GetLatestVersion, GetDownloadURL, CheckForUpdate } from '../../wailsjs/go/main/UpdateDetails';
 import { BrowserOpenURL } from '../../wailsjs/runtime/runtime';
 
@@ -40,6 +41,7 @@ function SettingsPage({
   const [latestVersion, setLatestVersion] = useState('Loading...');
   const [downloadURL, setDownloadURL] = useState('Loading...');
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [ghRepoMeta, setGhRepoMeta] = useState(null);
   const [customThemeName, setCustomThemeName] = useState('My Theme');
   const [customThemeMode, setCustomThemeMode] = useState('dark');
   const [customBgStart, setCustomBgStart] = useState('#071126');
@@ -71,6 +73,9 @@ function SettingsPage({
   useEffect(() => {
     GetVersion().then(setVersion).catch(() => setVersion('Unknown'));
     refreshUpdateInfo();
+    GetGitHubRepoSummary()
+      .then(setGhRepoMeta)
+      .catch(() => setGhRepoMeta(null));
   }, [refreshUpdateInfo]);
 
   const handleCreateCustomTheme = () => {
@@ -786,7 +791,7 @@ function SettingsPage({
         </Box>
 
         {/* GitHub Link */}
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
           <Typography
             sx={{
               color: 'var(--text-secondary)',
@@ -796,25 +801,41 @@ function SettingsPage({
           >
             GitHub
           </Typography>
-          <Box
-            onClick={() => BrowserOpenURL('https://github.com/keyboard-sounds/keyboardsounds-pro')}
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              color: 'var(--accent-primary)',
-              fontSize: '14px',
-              fontWeight: 500,
-              textDecoration: 'none',
-              cursor: 'pointer',
-              '&:hover': {
-                color: 'var(--accent-light)',
-                textDecoration: 'underline',
-              },
-            }}
-          >
-            keyboard-sounds/keyboardsounds-pro
-            <LaunchIcon sx={{ fontSize: '14px' }} />
+          <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '2px', maxWidth: '72%' }}>
+            <Box
+              onClick={() => BrowserOpenURL('https://github.com/RaSan147/keyboardsounds-pro')}
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px',
+                color: 'var(--accent-primary)',
+                fontSize: '14px',
+                fontWeight: 500,
+                textDecoration: 'none',
+                cursor: 'pointer',
+                '&:hover': {
+                  color: 'var(--accent-light)',
+                  textDecoration: 'underline',
+                },
+              }}
+            >
+              RaSan147/keyboardsounds-pro
+              <LaunchIcon sx={{ fontSize: '14px' }} />
+            </Box>
+            {ghRepoMeta != null && (
+              <Typography
+                component="span"
+                sx={{
+                  fontSize: '11px',
+                  color: 'var(--text-tertiary)',
+                  fontWeight: 400,
+                  lineHeight: 1.25,
+                  letterSpacing: '0.01em',
+                }}
+              >
+                ★ {ghRepoMeta.stars.toLocaleString()} · forks {ghRepoMeta.forks.toLocaleString()}
+              </Typography>
+            )}
           </Box>
         </Box>
       </GlassCard>

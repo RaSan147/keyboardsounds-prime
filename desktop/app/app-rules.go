@@ -3,7 +3,7 @@ package app
 import (
 	"path/filepath"
 
-	"github.com/keyboard-sounds/keyboardsounds-pro/backend/rules"
+	"github.com/RaSan147/keyboardsounds-pro/backend/rules"
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 )
 

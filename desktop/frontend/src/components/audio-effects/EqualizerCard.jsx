@@ -1,17 +1,18 @@
 import { Box, Typography, Switch, Slider, Select, MenuItem, Button } from '@mui/material';
 import { GlassCard } from '../common';
-import { greenSwitchStyle, equalizerPresets, selectMenuProps } from '../../constants';
+import { greenSwitchStyle, equalizerPresets, selectMenuProps, customEqualizerPresetKey } from '../../constants';
 
 function EqualizerCard({
   enabled,
   setEnabled,
   bands,
+  presetKey,
   setBands,
 }) {
   const applyPreset = (presetName) => {
     const preset = equalizerPresets[presetName];
     if (preset) {
-      setBands(preset.map(band => ({ ...band })));
+      setBands(preset.map((band) => ({ ...band })));
     }
   };
 
@@ -65,7 +66,7 @@ function EqualizerCard({
           Preset
         </Typography>
         <Select
-          defaultValue="flat"
+          value={presetKey}
           onChange={(e) => applyPreset(e.target.value)}
           disabled={!enabled}
           sx={{
@@ -103,6 +104,9 @@ function EqualizerCard({
           <MenuItem value="flat">Flat</MenuItem>
           <MenuItem value="bassBoost">Bass Boost</MenuItem>
           <MenuItem value="trebleBoost">Treble Boost</MenuItem>
+          <MenuItem value={customEqualizerPresetKey} disabled>
+            Custom
+          </MenuItem>
         </Select>
       </Box>
 
