@@ -4,11 +4,12 @@ import (
 	"fmt"
 	"io"
 	"sync"
+	"sync/atomic"
 	"time"
 
+	"github.com/RaSan147/keyboardsounds-prime/backend/audio/maloutput"
 	beep "github.com/gopxl/beep/v2"
 	"github.com/gopxl/beep/v2/mp3"
-	"github.com/gopxl/beep/v2/speaker"
 	"github.com/gopxl/beep/v2/wav"
 )
 
@@ -58,17 +59,15 @@ type AudioPlayer interface {
 	RecoverPlayback() error
 }
 
-// Buffer duration for the speaker (10ms provides low latency)
-const bufferDuration = time.Second / 10
-
 var (
 	audioPlayer     AudioPlayer
 	audioPlayerOnce sync.Once
 )
 
 type audioPlayerImpl struct {
-	initialized bool
-	initMutex   sync.Mutex
+	initialized    bool
+	initMutex      sync.Mutex
+	lastPlayUnixNs atomic.Int64 // 0 until first Play
 }
 
 // GetAudioPlayer retrieves the audio player instance
@@ -90,7 +89,7 @@ func (a *audioPlayerImpl) ensureInitialized() error {
 		return nil
 	}
 
-	err := speaker.Init(sampleRate, sampleRate.N(bufferDuration))
+	err := maloutput.Init(sampleRate, sampleRate.N(BufferDuration))
 	if err != nil {
 		return err
 	}
@@ -105,11 +104,7 @@ func (a *audioPlayerImpl) RecoverPlayback() error {
 	if !a.initialized {
 		return nil
 	}
-	if err := speaker.Resume(); err != nil {
-		return err
-	}
-	speaker.Clear()
-	return nil
+	return maloutput.RequestPipelineRecoverForced("recover_playback")
 }
 
 func (a *audioPlayerImpl) Play(audio *Audio, effects EffectsConfig) error {
@@ -118,6 +113,8 @@ func (a *audioPlayerImpl) Play(audio *Audio, effects EffectsConfig) error {
 		return err
 	}
 
+	a.maybeResetPipelineAfterIdle()
+
 	var streamer beep.Streamer = audio.buffer.Streamer(0, audio.buffer.Len())
 
 	// Apply effects to streamer.
@@ -125,8 +122,17 @@ func (a *audioPlayerImpl) Play(audio *Audio, effects EffectsConfig) error {
 		streamer = effect.Apply(effects, streamer)
 	}
 
-	// Play the audio - speaker.Play is non-blocking and supports simultaneous playback
-	speaker.Play(streamer)
+	// Play the audio - non-blocking and supports simultaneous playback
+	maloutput.Play(streamer)
 
 	return nil
+}
+
+func (a *audioPlayerImpl) maybeResetPipelineAfterIdle() {
+	prev := a.lastPlayUnixNs.Load()
+	now := time.Now()
+	if prev != 0 && now.Sub(time.Unix(0, prev)) >= IdlePipelineResetThreshold {
+		maloutput.RequestPipelineRecover("idle_silence")
+	}
+	a.lastPlayUnixNs.Store(now.UnixNano())
 }

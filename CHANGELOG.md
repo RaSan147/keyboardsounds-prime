@@ -16,6 +16,7 @@
 
 ### Changed
 
+- **Audio pipeline** — unified recovery (`RequestPipelineRecover` / forced path), miniaudio/malgo output (replacing oto/beep speaker), malgo `Stop` callback, Windows device notifications (debounced) instead of background polling; idle reset goes through the same funnel; optional env tunables (`KBS_AUDIO_*`, `KBS_IDLE_RESET_MINUTES`). See `docs/AUDIO_OUTPUT_ARCHITECTURE.md` for architecture and env reference.
 - **Rebranding** — project rebranded to **Keyboard Sounds Prime** (was “Keyboard Sounds Pro”): Go module paths (`github.com/RaSan147/keyboardsounds-prime`), imports, home paths, UI copy, autostart identifiers, installer artifact names in CI, READMEs, frontend metadata, icons/assets as needed.
 - **Build layout** — root build scripts are thin wrappers; orchestration lives under `scripts/` (build + icon generation); CI paths updated.
 - **Module paths** — backend and examples use `github.com/RaSan147/*`; README/PRIVACY links updated.
