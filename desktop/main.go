@@ -266,9 +266,6 @@ func main() {
 	// Create the profile builder binding
 	profileBuilder := app.NewProfileBuilder()
 
-	// Create the community binding
-	community := app.NewCommunityBinding()
-
 	// Create the hotkeys binding
 	hotkeys := app.NewHotKeys()
 
@@ -304,6 +301,11 @@ func main() {
 	startHidden := startHiddenPref && systemTrayEnabled && !isFedora
 	startMinimized := startHiddenPref && !systemTrayEnabled
 
+	// Windows/Linux GTK: when false, WM_CLOSE calls Quit() and WebView2 close can still tear down the app
+	// before OnBeforeClose reliably prevents exit. When true, Wails hides the window instead of quitting
+	// (see wails windows/frontend.go mainWindow.OnClose). Must match “close to tray” when systray is on.
+	hideWindowOnClose := systemTrayEnabled
+
 	// Custom title bar requires frameless window; system title bar uses native window chrome
 	enableCustomTitleBar := app.GetCustomTitleBarEnabled()
 	useFramelessWindow := enableCustomTitleBar && rt.GOOS != "darwin"
@@ -315,11 +317,12 @@ func main() {
 
 	// Create application with options
 	err = wails.Run(&options.App{
-		Title:       "Keyboard Sounds Prime",
-		Width:       1250,
-		Height:      768,
-		Frameless:   useFramelessWindow,
-		StartHidden: startHidden,
+		Title:             "Keyboard Sounds Prime",
+		Width:             1250,
+		Height:            768,
+		Frameless:         useFramelessWindow,
+		StartHidden:       startHidden,
+		HideWindowOnClose: hideWindowOnClose,
 		AssetServer: &assetserver.Options{
 			Assets: assets,
 		},
@@ -384,7 +387,6 @@ func main() {
 			audioEffects,
 			library,
 			profileBuilder,
-			community,
 			hotkeys,
 			oskHelper,
 			wailsCfg,

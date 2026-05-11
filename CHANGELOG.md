@@ -1,52 +1,47 @@
 # Changelog — Keyboard Sounds Prime (fork of [Keyboard Sounds Pro](https://github.com/keyboard-sounds/keyboardsounds-pro))
 
 
-## Unreleased
-
-### Merged from upstream (`keyboard-sounds/keyboardsounds-pro` main)
-
-Upstream commits through **desktop/backend 0.3.2** (macOS support, CI/docs, Darwin listeners, app-store build scripts, analytics prefs hooks, etc.) were merged into this fork. Resolution favored **Prime** branding, the **Malgo** audio stack, **custom themes**, **persistent random pitch**, and the **`backend/app`** layout (replacing the old `manager` package). Several UI files (`App.jsx`, `SettingsPage.jsx`, `ThemeContext.jsx`, `index.html`) kept the Prime versions because upstream’s Settings/analytics/macOS panels overlapped heavily with our redesigned UI; macOS runtime support is in Go/Wails—additional Settings UI can be wired later via existing bindings (`HasMacOSInputMonitoringAccess`, etc.). Stray upstream module paths were normalized back to `github.com/RaSan147/keyboardsounds-prime/backend`.
-
----
-
-## [0.2.6-prime] - 2026-04-27
+## [0.2.6-prime] - 2026-05-11
 
 ### Removed
 
-- **Telemetry** — telemetry removed from the project ("REMOVED TELEMETRY, ITS YOUR KEYBOARD" per commit note).
+- **Telemetry** — removed from the project.
+- **Community** — community section and links are removed completely.
 
 ### Added
 
-- **Audio recovery** — `AudioPlayer.RecoverPlayback` and recovery during `manager.Enable` to resume/clear audio after suspend or driver loss.
-- **Persistent random pitch shift** — improved pitch shift behavior with optional persistent random pitch shift.
-- **Custom themes UI** — structured `ThemeContext`, preset + custom themes, CSS variables, persistence (`app-theme-state-v2`), color utilities, create/delete custom themes from Settings.
-- **Cross-platform build helpers** — `build.ps1`, `build.bat`, `build.sh` (root wrappers delegating to `scripts/`).
+- **Audio recovery** — `AudioPlayer.RecoverPlayback` and recovery during **`Application.Enable`** (backend `app`) when already enabled, after suspend or driver loss.
+- **Persistent random pitch shift** — optional persistent random pitch with seed.
+- **Custom themes UI** — `ThemeContext`, preset + custom themes, CSS variables, persistence (`app-theme-state-v2`), create/delete custom themes from Settings.
+- **Cross-platform build helpers** — root `build.ps1`, `build.bat`, `build.sh` delegating to `scripts/`.
+- **This changelog** — fork release notes (`CHANGELOG.md`).
 
 ### Changed
 
-- **Audio pipeline** — unified recovery (`RequestPipelineRecover` / forced path), miniaudio/malgo output (replacing oto/beep speaker), malgo `Stop` callback, Windows device notifications (debounced) instead of background polling; idle reset goes through the same funnel; optional env tunables (`KBS_AUDIO_*`, `KBS_IDLE_RESET_MINUTES`). See `docs/AUDIO_OUTPUT_ARCHITECTURE.md` for architecture and env reference.
-- **Rebranding** — project rebranded to **Keyboard Sounds Prime** (was “Keyboard Sounds Pro”): Go module paths (`github.com/RaSan147/keyboardsounds-prime`), imports, home paths, UI copy, autostart identifiers, installer artifact names in CI, READMEs, frontend metadata, icons/assets as needed.
-- **Build layout** — root build scripts are thin wrappers; orchestration lives under `scripts/` (build + icon generation); CI paths updated.
-- **Module paths** — backend and examples use `github.com/RaSan147/*`; README/PRIVACY links updated.
-- **Source selection** — keyboard/mouse device selection centralized in `pickKeyboardSourceID` / `pickMouseSourceID`; key/button audio paths simplified.
-- **Effects / manager** — equalizer preset handling and config copying when effects are enabled; focus rules refactored (`resolvedKeyboardProfile` / `resolvedMouseProfile`) with clearer logging.
-- **Autostart** — improved autostart behavior.
-- **Pitch shift** — improved pitch shift implementation (see commit `7bfdfa3`).
-- **Themes** — default CSS variables and App background (layered gradients; prior `::before` overlay removed).
-- **Updates** — in-app update notification pop-up disabled (fork uses its own release flow).
-- **Dependencies** — package updates (`eb18b6c`).
+- **Audio pipeline** — unified recovery (`RequestPipelineRecover` / forced path), **Malgo** output path, `Stop` handling, Windows device notifications (debounced), idle reset funnel; optional env tunables (`KBS_AUDIO_*`, `KBS_IDLE_RESET_MINUTES`). See `docs/AUDIO_OUTPUT_ARCHITECTURE.md`.
+- **Rebranding** — **Keyboard Sounds Prime** module paths (`github.com/RaSan147/keyboardsounds-prime`), UI copy, autostart identifiers, CI/README/metadata as applicable.
+- **Build layout** — orchestration under `scripts/`; CI adjusted for the fork.
+- **Source selection** — `pickKeyboardSourceID` / `pickMouseSourceID` for keyboard and mouse profile sources.
+- **Effects** — equalizer presets and config copying; focus rules via `resolvedKeyboardProfile` / `resolvedMouseProfile`. Application core lives under **`backend/app`** (no separate `manager` package).
+- **Autostart**, **pitch shift**, **themes** (layered gradients and defaults), **dependencies** — see git history for detail.
+- **Updates** — in-app upstream update pop-up disabled; fork uses its own releases.
+- **Compiler scripts** — build/compiler scripts updated for current workflows.
+- **Documentation** — `docs/development.md` and `docs/linux.md` use fork URLs and spell out manual installs: **`bundled-profiles` is not inside the `.exe`** — ship it next to the binary on Windows or under **`Keyboard Sounds Prime.app/Contents/Resources/`** on macOS (`cp` examples restored); Windows “Program Files” layout documented. **`backend/package.go`** godoc comment points at **`pkg.go.dev/github.com/RaSan147/keyboardsounds-prime/backend`**.
 
 ### Fixed
 
-- Avoid panic/crash when expected bundle files are missing.
-- Safer startup when bundles are absent.
+- Avoid panic when expected bundle files are missing; safer startup when bundles are absent.
+- **Close to tray with native title bar (Windows / Linux)** — enable Wails **`HideWindowOnClose`** whenever the **system tray** is enabled. On Windows, **`WM_CLOSE`** otherwise drove **`Quit()`** and could exit the process before **`OnBeforeClose`** reliably stopped it; hiding on close matches Wails’ supported close-to-tray behavior (GTK uses the same flag).
+- **Close with custom title bar** — the custom chrome **×** called **`runtime.Quit()`**, bypassing tray-hide logic. It now calls **`CloseMainWindow()`** on the main **`App`** binding (same rules as **`OnBeforeClose`**: hide when tray on, else quit). **`wailsjs/go/main/App`** exports **`CloseMainWindow`**.
 
----
-
-## Commit range (fork-only)
+### Commit reference (fork)
 
 | Commit     | Date       | Subject |
 |-----------|------------|---------|
+| `089a13e` | 2026-05-11 | Switched audio backend to Malgo |
+| `9ac9f77` | 2026-05-11 | Updated community [removed in future updates] |
+| `5085469` | 2026-05-11 | Updated compiler script |
+| `081c12a` | 2026-04-27 | Create CHANGELOG.md |
 | `891eb36` | 2026-04-27 | Rebrand project to keyboardsounds-prime |
 | `961ee66` | 2026-04-27 | Change module path, add audio recovery & refactors |
 | `eb18b6c` | 2026-04-26 | Package updates |

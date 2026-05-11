@@ -1,6 +1,6 @@
-# Development
+# Development — Keyboard Sounds Prime
 
-Keyboard Sounds Pro can easily be built from source for any platform.
+Keyboard Sounds Prime can be built from source on Windows, Linux, and macOS.
 
 ## Prerequisites
 
@@ -8,50 +8,67 @@ Keyboard Sounds Pro can easily be built from source for any platform.
 - [NodeJS](https://nodejs.org/en/download/)
 - [Wails CLI](https://wails.io/docs/gettingstarted/installation/)
 
-## Desktop Development
+## Desktop development
 
-For information on developing the front end application (stored in `desktop`, please reference) [the official wails development documentation](https://wails.io/docs/gettingstarted/development).
+For the frontend app (under `desktop`), see [Wails development documentation](https://wails.io/docs/gettingstarted/development).
 
 ```sh
 cd desktop
 wails dev
 ```
 
-## Backend Development
+## Backend development
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/keyboard-sounds/keyboardsounds-pro/backend.svg)](https://pkg.go.dev/github.com/keyboard-sounds/keyboardsounds-pro/backend)
+[![Go Reference](https://pkg.go.dev/badge/github.com/RaSan147/keyboardsounds-prime/backend.svg)](https://pkg.go.dev/github.com/RaSan147/keyboardsounds-prime/backend)
 
-### Configuring the desktop app to use the local backend
+### Using the local backend from `desktop`
 
-By default, the desktop application will rely on the latest deployed version of the Keyboard Sounds Backend. To use the local version of the Keyboard Sounds Backend, add the `replace` directive to the bottom of `./desktop/go.mod`.
+Add this `replace` directive to `./desktop/go.mod` (already present in this fork):
 
 ```
-replace github.com/keyboard-sounds/keyboardsounds-pro/backend => ../backend
+replace github.com/RaSan147/keyboardsounds-prime/backend => ../backend
 ```
 
-For more backend information, check out the [Backend Docs](https://pkg.go.dev/github.com/keyboard-sounds/keyboardsounds-pro/backend).
+See [Backend Docs](https://pkg.go.dev/github.com/RaSan147/keyboardsounds-prime/backend).
 
 ```sh
 cd backend
 go doc
 ```
 
-## Compiling the Desktop Application
+## Building the desktop application
 
-For more information on building Wails applications see the [official wails build documentation](https://wails.io/docs/gettingstarted/building).
+See [Wails build documentation](https://wails.io/docs/gettingstarted/building).
+
+The profile catalog under `desktop/bundled-profiles` is **not embedded inside the `.exe` / app bundle** for a plain `wails build`. At runtime the app looks for that folder next to the executable (Windows/Linux) or under `Contents/Resources` (macOS). If it is missing, profile seeding fails (you’ll see a log warning in production builds; the UI may misbehave or exit depending on mode). **Always ship `bundled-profiles` alongside the binary** when copying the build output manually.
+
+Product name and binary name come from `desktop/wails.json` (**Keyboard Sounds Prime**).
 
 ### Windows
+
+Build:
 
 ```sh
 cd desktop
 wails build
 ```
 
-Afert building the desktop application, the binary will be placed in `./desktop/build/bin`.
+Output is under `./desktop/build/bin/` (for example `Keyboard Sounds Prime.exe`).
 
-1. Move the application to `C:\Program Files\Keyboard Sounds Pro\`
-2. Copy `./desktop/bundled-profiles` into the same directory.
-3. Create a shortcut to the binary on your desktop to run the application.
+Manual install layout (NSIS/installer builds follow their own rules; this is for raw binaries):
+
+1. Create a folder such as `C:\Program Files\Keyboard Sounds Prime\`.
+2. Copy **`Keyboard Sounds Prime.exe`** into that folder.
+3. Copy the entire **`bundled-profiles`** directory from `desktop/bundled-profiles` into **the same folder** as the `.exe` (not inside it).
+
+```
+C:\Program Files\Keyboard Sounds Prime\
+  Keyboard Sounds Prime.exe
+  bundled-profiles\
+    … profile folders …
+```
+
+Without `bundled-profiles` next to the exe, first-run seeding cannot copy factory profiles into your app data directory.
 
 ### Linux
 
@@ -61,52 +78,58 @@ cd desktop
 # or ./build-rpm.sh
 ```
 
-The installer will be placed in `./desktop/build/bin`.
+Artifacts usually land under `./desktop/build/bin`. For a manual unpack of a raw binary build (without a `.deb` doing layout for you), keep **`bundled-profiles`** next to the executable the same way as on Windows.
 
-### MacOS
+### macOS
+
+Build the universal binary:
 
 ```sh
 cd desktop
 wails build -platform darwin/universal -clean
-cp -r ./bundled-profiles "./build/bin/Keyboard Sounds Pro.app/Contents/Resources/"
-cp -r ./iconfile.icns "./build/bin/Keyboard Sounds Pro.app/Contents/Resources/"
 ```
 
-Move the application in `./build/bin` to your `/Applications` directory to install the built application.
+The `.app` bundle appears under `./desktop/build/bin/` as **`Keyboard Sounds Prime.app`** (see `wails.json`).
 
-## Use the Keyboard Sounds Backend in your Own Project
-
-Keyboard Sounds Pro uses the Keyboard Sounds backend to manage profiles, audio, keyboard and mouse events, and application rules. This backend is made entirely public and is free to use to develop your own applications.
-
-For detailed documentation, see the [Backend Docs](https://pkg.go.dev/github.com/keyboard-sounds/keyboardsounds-pro/backend) and [examples usages](https://github.com/keyboard-sounds/keyboardsounds-pro/tree/main/backend/internal/cmd/example).
+Wails does **not** automatically copy `bundled-profiles` or `iconfile.icns` into the bundle for every workflow. After `wails build`, copy them into the app’s **`Contents/Resources`** (paths relative to `desktop/`):
 
 ```sh
-$ go get github.com/keyboard-sounds/keyboardsounds-pro/backend
+cp -r ./bundled-profiles "./build/bin/Keyboard Sounds Prime.app/Contents/Resources/"
+cp ./iconfile.icns "./build/bin/Keyboard Sounds Prime.app/Contents/Resources/"
 ```
+
+Alternatively use **`build-macos-direct.sh`** / **`build-macos-appstore.sh`**, which encode the same layout for distribution.
+
+At runtime, Darwin resolves bundled profiles via `…/Contents/Resources/bundled-profiles` (see `seedProfiles` in `desktop/app/app.go`).
+
+## Using the backend in another Go project
+
+```sh
+go get github.com/RaSan147/keyboardsounds-prime/backend
+```
+
+Documentation and examples: [pkg.go.dev](https://pkg.go.dev/github.com/RaSan147/keyboardsounds-prime/backend), [examples tree](https://github.com/RaSan147/keyboardsounds-prime/tree/main/backend/internal/cmd/example).
 
 ```go
 package main
 
 import (
-	"os"
 	"log"
 
-	kbs "github.com/keyboard-sounds/keyboardsounds-pro/backend"
-	"github.com/keyboard-sounds/keyboardsounds-pro/backend/app"
+	kbs "github.com/RaSan147/keyboardsounds-prime/backend"
+	"github.com/RaSan147/keyboardsounds-prime/backend/app"
 )
 
 func main() {
 	kbsApp, err := app.NewApp(kbs.GetHomeDirectory())
-	if err != nil{
-		log.Fatalf("Failed to create application: %v", err)
+	if err != nil {
+		log.Fatalf("failed to create application: %v", err)
 	}
 
-	err = kbsApp.Enable()
-	if err != nil{
-		log.Fatalf("Failed to enable application: %v", err)
+	if err := kbsApp.Enable(); err != nil {
+		log.Fatalf("failed to enable application: %v", err)
 	}
 
-	// Wait indefinitely.
 	select {}
 }
 ```

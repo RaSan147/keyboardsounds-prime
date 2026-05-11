@@ -1,6 +1,6 @@
-# Keyboard Sounds Pro - Linux Support
+# Keyboard Sounds Prime — Linux support
 
-[Download for Linux](https://github.com/keyboard-sounds/keyboardsounds-pro/releases/latest)
+[Download for Linux](https://github.com/RaSan147/keyboardsounds-prime/releases/latest)
 
 On Linux, in order for the application to detect your input devices your user must be added to the `input` group through `usermod`.
 

@@ -3,7 +3,7 @@ import { Box, Divider, Fade, IconButton, Tooltip, Typography } from '@mui/materi
 import WarningAmberIcon from '@mui/icons-material/WarningAmber';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import { TitleBar, Sidebar } from './components/layout';
-import { AudioEffectsPage, ApplicationRulesPage, LibraryPage, SettingsPage, PlaceholderPage, CommunityPage, ProfileBuilderPage, HotkeysPage, OSKHelperPage } from './pages';
+import { AudioEffectsPage, ApplicationRulesPage, LibraryPage, SettingsPage, PlaceholderPage, ProfileBuilderPage, HotkeysPage, OSKHelperPage } from './pages';
 import { defaultEqualizerBands, resolveEqualizerPresetKey } from './constants';
 import { GetState, Enable, Disable, SetKeyboardVolume, SetMouseVolume, SetDefaultKeyboardProfile, SetDefaultMouseProfile, ClearDefaultKeyboardProfile, ClearDefaultMouseProfile, ToggleMuteKeyboard, ToggleMuteMouse, MuteKeyboard, UnmuteKeyboard, MuteMouse, UnmuteMouse } from '../wailsjs/go/app/StatusPanel';
 import { ListRules, UpsertRule, RemoveRule, ToggleRule, UpdateRuleProfiles, BrowseForExecutable, GetNotifyOnMinimize, SetNotifyOnMinimize, GetNotifyOnUpdate, SetNotifyOnUpdate, GetStartPlayingOnLaunch, SetStartPlayingOnLaunch, GetStartHidden, SetStartHidden, GetSystemTrayEnabled, SetSystemTrayEnabled, GetCustomTitleBarEnabled, SetCustomTitleBarEnabled, GetHideStatusBoxDefaultProfile, SetHideStatusBoxDefaultProfile } from '../wailsjs/go/app/AppRules';
@@ -925,8 +925,6 @@ function App() {
             }}
           />
         );
-      case 'Community':
-        return <CommunityPage />;
       case 'Hotkeys':
         return <HotkeysPage />;
       case 'On-Screen Modifiers':

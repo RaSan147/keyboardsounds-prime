@@ -3,7 +3,8 @@ import { AppBar, Toolbar, Typography, IconButton, Box } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import MinimizeIcon from '@mui/icons-material/Remove';
 import CropFreeIcon from '@mui/icons-material/CropFree';
-import { WindowMinimise, WindowToggleMaximise, Quit } from '../../../wailsjs/runtime/runtime';
+import { WindowMinimise, WindowToggleMaximise } from '../../../wailsjs/runtime/runtime';
+import { CloseMainWindow } from '../../../wailsjs/go/main/App';
 import appIcon from '../../assets/images/app-icon.png';
 
 function TitleBar({ platform }) {
@@ -44,7 +45,7 @@ function TitleBar({ platform }) {
 
   const macControlButtons = useMemo(
     () => [
-      { key: 'close', color: '#ff5f57', onClick: Quit },
+      { key: 'close', color: '#ff5f57', onClick: () => CloseMainWindow() },
       { key: 'minimize', color: '#febc2e', onClick: WindowMinimise },
       { key: 'maximize', color: '#28c840', onClick: WindowToggleMaximise },
     ],
@@ -185,7 +186,7 @@ function TitleBar({ platform }) {
                     boxShadow: '0 2px 8px rgba(239, 68, 68, 0.3), inset 0 1px 0 var(--card-highlight)',
                   },
                 }}
-                onClick={Quit}
+                onClick={() => CloseMainWindow()}
               >
                 <CloseIcon sx={{ fontSize: '14px' }} />
               </IconButton>

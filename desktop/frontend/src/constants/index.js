@@ -4,8 +4,6 @@ import SettingsIcon from '@mui/icons-material/Settings';
 import TuneIcon from '@mui/icons-material/Tune';
 import LibraryMusicIcon from '@mui/icons-material/LibraryMusic';
 import ConstructionIcon from '@mui/icons-material/Construction';
-import DiscordIcon from '../components/icons/DiscordIcon';
-import PeopleIcon from '@mui/icons-material/People';
 import KeyboardIcon from '@mui/icons-material/Keyboard';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 
@@ -31,7 +29,6 @@ export const menuItems = [
   { name: 'On-Screen Modifiers', icon: VisibilityIcon },
   { name: 'Hotkeys', icon: KeyboardIcon },
   { name: 'Library', icon: LibraryMusicIcon },
-  { name: 'Community', icon: PeopleIcon },
   { name: 'Settings', icon: SettingsIcon },
 ];
 

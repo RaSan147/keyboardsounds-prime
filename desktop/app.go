@@ -9,6 +9,9 @@ import (
 	"runtime"
 	"strings"
 	"time"
+
+	"github.com/gen2brain/beeep"
+	wailsruntime "github.com/wailsapp/wails/v2/pkg/runtime"
 )
 
 // App struct
@@ -112,6 +115,34 @@ func (a *App) UpdateAnalyticsLastPingTime() error {
 // app again manually.
 func (a *App) CloseApplication() {
 	os.Exit(0)
+}
+
+// CloseMainWindow handles the custom title bar close control. It must match
+// OnBeforeClose in main.go: with system tray enabled on Windows/Linux, the window
+// is hidden; otherwise the app quits. On macOS and Fedora, the app always quits
+// (custom close / traffic lights). Using runtime.Quit from the frontend would
+// bypass tray hide behavior.
+func (a *App) CloseMainWindow() {
+	if a.ctx == nil {
+		return
+	}
+	if runtime.GOOS == "darwin" {
+		wailsruntime.Quit(a.ctx)
+		return
+	}
+	if app.NewFedoraCheck().IsFedora() {
+		wailsruntime.Quit(a.ctx)
+		return
+	}
+	if !app.GetSystemTrayEnabled() {
+		wailsruntime.Quit(a.ctx)
+		return
+	}
+	wailsruntime.WindowHide(a.ctx)
+	if app.GetNotifyOnMinimize() {
+		beeep.AppName = "Keyboard Sounds Prime"
+		beeep.Notify("Keyboard Sounds Prime", "Keyboard Sounds Prime is running in the background", nil)
+	}
 }
 
 // IsUserInInputGroup runs the `groups` shell command and returns true if the

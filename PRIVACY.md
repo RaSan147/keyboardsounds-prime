@@ -6,4 +6,4 @@ The application does not transmit personally identifiable information to third-p
 
 When you enable update notifications, the application may contact GitHub’s public API to compare your installed version with the latest release. That request does not include a unique installation identifier.
 
-Optional links in the app (for example Discord or GitHub) open in your browser only when you choose them.
+Optional links in the app (for example GitHub) open in your browser only when you choose them.

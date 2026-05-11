@@ -6,7 +6,7 @@ import RefreshIcon from '@mui/icons-material/Refresh';
 import DownloadIcon from '@mui/icons-material/Download';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import { GlassCard, PageHeader } from '../components/common';
-import { greenSwitchStyle } from '../constants';
+import { greenSwitchStyle, selectMenuProps } from '../constants';
 import { useTheme } from '../context';
 import { GetVersion } from '../../wailsjs/go/main/wailsConfig';
 import { GetGitHubRepoSummary } from '../../wailsjs/go/main/App';
@@ -281,23 +281,24 @@ function SettingsPage({
                   '&:focus': { borderColor: 'var(--accent-primary)' },
                 }}
               />
-              <Box
-                component="select"
+              <Select
                 value={customThemeMode}
                 onChange={(e) => setCustomThemeMode(e.target.value)}
+                fullWidth
+                MenuProps={selectMenuProps}
                 sx={{
                   border: '1px solid var(--input-border)',
                   borderRadius: '10px',
                   backgroundColor: 'var(--input-bg)',
                   color: 'var(--text-primary)',
-                  padding: '10px 12px',
-                  fontSize: '13px',
-                  outline: 'none',
+                  '& .MuiOutlinedInput-notchedOutline': { border: 'none' },
+                  '& .MuiSelect-select': { padding: '10px 12px', fontSize: '13px' },
+                  '& .MuiSelect-icon': { color: 'var(--text-secondary)' },
                 }}
               >
-                <option value="dark">Dark</option>
-                <option value="light">Light</option>
-              </Box>
+                <MenuItem value="dark">Dark</MenuItem>
+                <MenuItem value="light">Light</MenuItem>
+              </Select>
             </Box>
             <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(90px, 1fr))', gap: '10px', marginBottom: '12px' }}>
               {[
