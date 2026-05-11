@@ -1,3 +1,6 @@
+# Local Wails/desktop build artifacts (do not commit)
+desktop/*.exe
+
 desktop/build/windows/installer/tmp
 desktop/build/windows/installer/wails_tools.nsh
 desktop/frontend/wailsjs

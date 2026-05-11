@@ -1,7 +1,5 @@
 # Keyboard Sounds Prime
 
-[![Discord](https://img.shields.io/badge/-Join%20the%20Community-gray?logo=discord&logoColor=%23ffffff&labelColor=%235865f2)](https://discord.gg/gysskqts6z)
-
 Keyboard Sounds Prime is a **free** desktop application that will play customizable keyboard and mouse sounds while you work.
 
 ![Keyboard Sounds Prime](./images/preview.png)
