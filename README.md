@@ -138,18 +138,18 @@ import (
 	"log"
 
 	kbs "github.com/RaSan147/keyboardsounds-prime/backend"
-	"github.com/RaSan147/keyboardsounds-prime/backend/manager"
+	"github.com/RaSan147/keyboardsounds-prime/backend/app"
 )
 
 func main() {
-	mgr, err := manager.NewManager(kbs.GetHomeDirectory())
+	kbsApp, err := app.NewApp(kbs.GetHomeDirectory())
 	if err != nil{
-		log.Fatalf("Failed to create manager: %v", err)
+		log.Fatalf("Failed to create app: %v", err)
 	}
 
-	err = mgr.Enable()
+	err = kbsApp.Enable()
 	if err != nil{
-		log.Fatalf("Failed to enable manager: %v", err)
+		log.Fatalf("Failed to enable app: %v", err)
 	}
 
 	// Wait indefinitely.

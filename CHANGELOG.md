@@ -1,6 +1,14 @@
 # Changelog — Keyboard Sounds Prime (fork of [Keyboard Sounds Pro](https://github.com/keyboard-sounds/keyboardsounds-pro))
 
 
+## Unreleased
+
+### Merged from upstream (`keyboard-sounds/keyboardsounds-pro` main)
+
+Upstream commits through **desktop/backend 0.3.2** (macOS support, CI/docs, Darwin listeners, app-store build scripts, analytics prefs hooks, etc.) were merged into this fork. Resolution favored **Prime** branding, the **Malgo** audio stack, **custom themes**, **persistent random pitch**, and the **`backend/app`** layout (replacing the old `manager` package). Several UI files (`App.jsx`, `SettingsPage.jsx`, `ThemeContext.jsx`, `index.html`) kept the Prime versions because upstream’s Settings/analytics/macOS panels overlapped heavily with our redesigned UI; macOS runtime support is in Go/Wails—additional Settings UI can be wired later via existing bindings (`HasMacOSInputMonitoringAccess`, etc.). Stray upstream module paths were normalized back to `github.com/RaSan147/keyboardsounds-prime/backend`.
+
+---
+
 ## [0.2.6-prime] - 2026-04-27
 
 ### Removed

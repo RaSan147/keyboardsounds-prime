@@ -78,6 +78,35 @@ func (a *App) GetGitHubRepoSummary() (*app.GitHubRepoSummary, error) {
 	return app.FetchGitHubRepoSummary()
 }
 
+// HasMacOSInputMonitoringAccess is true when Input Monitoring is granted (non-macOS always true).
+func (a *App) HasMacOSInputMonitoringAccess() bool {
+	if runtime.GOOS != "darwin" {
+		return true
+	}
+	return app.InputMonitoringAccessGranted()
+}
+
+// OpenMacOSInputMonitoringSettings requests consent and opens the Input Monitoring pane in System Settings.
+func (a *App) OpenMacOSInputMonitoringSettings() error {
+	if runtime.GOOS != "darwin" {
+		return nil
+	}
+	app.RequestInputMonitoringAccess()
+	return app.OpenInputMonitoringSystemSettings()
+}
+
+func (a *App) GetAnalyticsID() string {
+	return app.GetAnalyticsID()
+}
+
+func (a *App) GetAnalyticsLastPingTimeMS() int64 {
+	return app.GetAnalyticsLastPingTimeMS()
+}
+
+func (a *App) UpdateAnalyticsLastPingTime() error {
+	return app.UpdateAnalyticsLastPingTime()
+}
+
 // CloseApplication exits the app completely. Used when changing settings that
 // require a restart (e.g., custom title bar toggle). The user must start the
 // app again manually.

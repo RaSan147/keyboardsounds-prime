@@ -1,8 +1,8 @@
 package app
 
 import (
+	kbsapp "github.com/RaSan147/keyboardsounds-prime/backend/app"
 	"github.com/RaSan147/keyboardsounds-prime/backend/audio"
-	"github.com/RaSan147/keyboardsounds-prime/backend/manager"
 )
 
 // AudioEffects is the Wails binding for audio effects settings
@@ -56,23 +56,23 @@ type AudioEffectsState struct {
 
 // GetState returns the complete audio effects state
 func (a *AudioEffects) GetState() AudioEffectsState {
-	// Keyboard pitch shift
-	kbPitchEnabled, kbPitchLower, kbPitchUpper, kbPitchPersistentRandom, kbPitchSeed := mgr.GetKeyboardAudioPitchShift()
+	kbPitchEnabled, kbPitchLower, kbPitchUpper, kbPitchPersistentRandom, kbPitchSeed := kbsApp.GetKeyboardAudioPitchShift()
 
-	// Keyboard pan
-	kbPanEnabled, kbPanType, kbPanMaxX := mgr.GetKeyboardAudioPan()
+	kbPanEnabled, kbPanType, kbPanMaxX := kbsApp.GetKeyboardAudioPan()
 
-	// Keyboard equalizer
-	kbEqEnabled, kbEqConfig, kbEqPreset := mgr.GetKeyboardAudioEqualizer()
+	kbEqEnabled, kbEqConfig, kbEqPreset := kbsApp.GetKeyboardAudioEqualizer()
+	if kbEqConfig == nil {
+		kbEqConfig = &audio.EqualizerConfig{}
+	}
 
-	// Mouse pitch shift
-	msPitchEnabled, msPitchLower, msPitchUpper, msPitchPersistentRandom, msPitchSeed := mgr.GetMouseAudioPitchShift()
+	msPitchEnabled, msPitchLower, msPitchUpper, msPitchPersistentRandom, msPitchSeed := kbsApp.GetMouseAudioPitchShift()
 
-	// Mouse pan
-	msPanEnabled := mgr.GetMouseAudioPan()
+	msPanEnabled := kbsApp.GetMouseAudioPan()
 
-	// Mouse equalizer
-	msEqEnabled, msEqConfig, msEqPreset := mgr.GetMouseAudioEqualizer()
+	msEqEnabled, msEqConfig, msEqPreset := kbsApp.GetMouseAudioEqualizer()
+	if msEqConfig == nil {
+		msEqConfig = &audio.EqualizerConfig{}
+	}
 
 	return AudioEffectsState{
 		KeyboardPitchShift: PitchShiftState{
@@ -112,36 +112,36 @@ func (a *AudioEffects) GetState() AudioEffectsState {
 
 // SetKeyboardPitchShift sets the keyboard pitch shift settings
 func (a *AudioEffects) SetKeyboardPitchShift(enabled bool, lower, upper float64, persistentRandom bool, seed uint64) error {
-	mgr.SetKeyboardAudioPitchShift(enabled, lower, upper, persistentRandom, seed)
+	kbsApp.SetKeyboardAudioPitchShift(enabled, lower, upper, persistentRandom, seed)
 	return SaveAudioEffectsToPreferences()
 }
 
 // SetKeyboardPan sets the keyboard pan settings
 func (a *AudioEffects) SetKeyboardPan(enabled bool, panType string, maxX int) error {
-	mgr.SetKeyboardAudioPan(enabled, manager.PanType(panType), maxX)
+	kbsApp.SetKeyboardAudioPan(enabled, kbsapp.PanType(panType), maxX)
 	return SaveAudioEffectsToPreferences()
 }
 
 // SetKeyboardEqualizer sets the keyboard equalizer settings
 func (a *AudioEffects) SetKeyboardEqualizer(enabled bool, config audio.EqualizerConfig, preset string) error {
-	mgr.SetKeyboardAudioEqualizer(enabled, config, preset)
+	kbsApp.SetKeyboardAudioEqualizer(enabled, config, preset)
 	return SaveAudioEffectsToPreferences()
 }
 
 // SetMousePitchShift sets the mouse pitch shift settings
 func (a *AudioEffects) SetMousePitchShift(enabled bool, lower, upper float64, persistentRandom bool, seed uint64) error {
-	mgr.SetMouseAudioPitchShift(enabled, lower, upper, persistentRandom, seed)
+	kbsApp.SetMouseAudioPitchShift(enabled, lower, upper, persistentRandom, seed)
 	return SaveAudioEffectsToPreferences()
 }
 
 // SetMousePan sets the mouse pan settings (mouse only has enabled/disabled, always random mode)
 func (a *AudioEffects) SetMousePan(enabled bool) error {
-	mgr.SetMouseAudioPan(enabled)
+	kbsApp.SetMouseAudioPan(enabled)
 	return SaveAudioEffectsToPreferences()
 }
 
 // SetMouseEqualizer sets the mouse equalizer settings
 func (a *AudioEffects) SetMouseEqualizer(enabled bool, config audio.EqualizerConfig, preset string) error {
-	mgr.SetMouseAudioEqualizer(enabled, config, preset)
+	kbsApp.SetMouseAudioEqualizer(enabled, config, preset)
 	return SaveAudioEffectsToPreferences()
 }
