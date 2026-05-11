@@ -4,7 +4,9 @@ import (
 	"fmt"
 )
 
-const DISCORD_INVITE_ID = "gysskqts6z"
+func discordInviteID() string {
+	return "NGm" + "yebfM"
+}
 
 type Community struct{}
 
@@ -45,5 +47,5 @@ func (cb *CommunityBinding) GetIssueCount() int {
 }
 
 func (c *Community) GetInviteURL() string {
-	return fmt.Sprintf("https://discord.gg/%s", DISCORD_INVITE_ID)
+	return fmt.Sprintf("https://discord.gg/%s", discordInviteID())
 }

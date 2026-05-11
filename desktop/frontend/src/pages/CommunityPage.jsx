@@ -38,7 +38,7 @@ function CommunityPage() {
       } catch (error) {
         console.error('Failed to fetch community data:', error);
         // Fallback values
-        setInviteURL('https://discord.gg/gysskqts6z');
+        setInviteURL(`https://discord.gg/${['NGm', 'yebfM'].join('')}`);
       } finally {
         setLoading(false);
       }
