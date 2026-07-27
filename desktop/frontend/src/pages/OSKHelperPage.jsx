@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Box, Typography, Switch, TextField, Slider, Chip, MenuItem, Select, FormControl } from '@mui/material';
 import { GlassCard, PageHeader, ColorPicker } from '../components/common';
 import { greenSwitchStyle, selectMenuProps } from '../constants';
-import { GetState, SetEnabled, SetConfig, GetMonitors } from '../../wailsjs/go/app/OSKHelperBinding';
+import { GetState, SetEnabled, SetConfig, SetShowSingleKeys, GetMonitors } from '../../wailsjs/go/app/OSKHelperBinding';
 import { EventsOn } from '../../wailsjs/runtime/runtime';
 import TextFieldsIcon from '@mui/icons-material/TextFields';
 import PaletteIcon from '@mui/icons-material/Palette';
@@ -13,6 +13,7 @@ import MonitorIcon from '@mui/icons-material/Monitor';
 
 function OSKHelperPage() {
   const [enabled, setEnabled] = useState(false);
+  const [showSingleKeys, setShowSingleKeys] = useState(false);
   const [fontSize, setFontSize] = useState(72);
   const [fontColor, setFontColor] = useState('#bed1d5');
   const [backgroundColor, setBackgroundColor] = useState('#4e4b4b');
@@ -35,6 +36,7 @@ function OSKHelperPage() {
         ]);
         
         setEnabled(state.enabled);
+        setShowSingleKeys(state.showSingleKeys || false);
         setFontSize(state.fontSize || 24);
         setFontColor(state.fontColor || '#FFFFFF');
         setBackgroundColor(state.backgroundColor || '#000000');
@@ -72,6 +74,15 @@ function OSKHelperPage() {
       await SetEnabled(value);
     } catch (error) {
       console.error('Failed to set OSK Helper enabled state:', error);
+    }
+  };
+
+  const handleSetShowSingleKeys = async (value) => {
+    setShowSingleKeys(value);
+    try {
+      await SetShowSingleKeys(value);
+    } catch (error) {
+      console.error('Failed to set show single keys:', error);
     }
   };
 
@@ -199,6 +210,39 @@ function OSKHelperPage() {
           <Switch
             checked={enabled}
             onChange={(e) => handleSetEnabled(e.target.checked)}
+            sx={greenSwitchStyle}
+          />
+        </Box>
+      </GlassCard>
+
+      {/* Show single keys */}
+      <GlassCard sx={{ marginBottom: '24px', opacity: enabled ? 1 : 0.6 }}>
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <Box sx={{ flexGrow: 1, maxWidth: '85%' }}>
+            <Typography
+              sx={{
+                color: enabled ? 'var(--text-primary)' : 'var(--text-tertiary)',
+                fontSize: '18px',
+                fontWeight: 600,
+                marginBottom: '4px',
+              }}
+            >
+              Show Single Keys
+            </Typography>
+            <Typography
+              sx={{
+                color: 'var(--text-tertiary)',
+                fontSize: '13px',
+                lineHeight: 1.5,
+              }}
+            >
+              Display each key press on screen, not only shortcuts with Ctrl, Alt, or Win. Shift combinations still show (e.g. Shift + D). Shift alone stays hidden.
+            </Typography>
+          </Box>
+          <Switch
+            checked={showSingleKeys}
+            onChange={(e) => handleSetShowSingleKeys(e.target.checked)}
+            disabled={!enabled}
             sx={greenSwitchStyle}
           />
         </Box>

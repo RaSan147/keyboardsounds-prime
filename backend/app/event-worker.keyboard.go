@@ -244,6 +244,7 @@ func (m *Application) updateKeyboardKeysDown(e listenertypes.KeyEvent) {
 func (m *Application) processOSKHelper(e listenertypes.KeyEvent) {
 	m.keyboardKeysDownLock.RLock()
 	enabled := m.GetOSKHelperEnabled()
+	showSingleKeys := m.GetOSKHelperShowSingleKeys()
 	// Merge keys from key events with modifiers from this event's flags (so Ctrl+A shows even when only A event is delivered).
 	// Put modifiers first so we show "LeftControl + A" not "A + LeftControl"; skip keys with no name.
 	displayKeys := make([]key.Key, 0, len(m.keyboardKeysDown)+len(e.ModifierKeys))
@@ -263,6 +264,8 @@ func (m *Application) processOSKHelper(e listenertypes.KeyEvent) {
 	// Trigger modifier = Ctrl/Alt/Cmd. Shift alone must not show the overlay; Shift is still shown in combos.
 	hasTriggerModifier := len(displayKeys) > 0 && lo.ContainsBy(displayKeys, key.IsTriggerModifierKey)
 	hasNonModifier := len(displayKeys) > 0 && lo.SomeBy(displayKeys, func(k key.Key) bool { return !key.IsModifierKey(k) })
+	hasOnlyShift := len(displayKeys) > 0 && lo.EveryBy(displayKeys, key.IsShiftKey)
+	shouldShowOverlay := hasTriggerModifier || (showSingleKeys && hasNonModifier && !hasOnlyShift)
 	m.keyboardKeysDownLock.RUnlock()
 
 	if enabled {
@@ -293,10 +296,10 @@ func (m *Application) processOSKHelper(e listenertypes.KeyEvent) {
 			" + ",
 		))
 
-		if len(displayKeys) == 0 || !hasTriggerModifier {
+		if len(displayKeys) == 0 || !shouldShowOverlay {
 			m.lastOSKComboDisplay = ""
 			// ClearOnScreenText starts/restarts the delayed hide; only run when leaving a visible
-			// chord so plain-key typing does not reset the timer every stroke.
+			// chord so plain-key typing does not reset the timer every stroke (modifier-only mode).
 			if m.lastOSKShouldShow {
 				m.lastOSKShouldShow = false
 				_ = m.oskHelper.ClearOnScreenText()

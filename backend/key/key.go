@@ -282,6 +282,11 @@ var triggerModifierKeys = []Key{
 	RightWin,
 }
 
+// IsShiftKey returns true for left or right Shift (not treated as a trigger modifier for OSK).
+func IsShiftKey(k Key) bool {
+	return k.Code == LeftShift.Code || k.Code == RightShift.Code
+}
+
 // IsTriggerModifierKey returns true if the key is a modifier that can trigger the OSK display (Ctrl, Alt, Win).
 // Returns false for Shift so that "Shift alone" does not show the overlay; Shift is still included in displayed combos.
 func IsTriggerModifierKey(k Key) bool {

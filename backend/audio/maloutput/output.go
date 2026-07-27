@@ -72,31 +72,80 @@ func Init(sr beep.SampleRate, bufferSizeInSamples int) error {
 	floatScratch = make([][2]float64, bufferFrames*2)
 
 	initialized = true
+	updatePlaybackEndpointBaseline(ctx)
+	startEndpointMonitor()
 	startWindowsDeviceNotifications()
 	return nil
 }
 
 func openDevice(sr beep.SampleRate) error {
-	dc := malgo.DefaultDeviceConfig(malgo.Playback)
-	dc.PerformanceProfile = malgo.LowLatency
-	dc.Playback.Format = malgo.FormatS16
-	dc.Playback.Channels = channelCount
-	dc.SampleRate = uint32(sr)
-	dc.PeriodSizeInFrames = bufferFrames
-	dc.Periods = PlaybackPeriods
+	prefMu.RLock()
+	pref := preferredPlaybackDeviceID
+	prefMu.RUnlock()
 
-	if runtime.GOOS == "linux" {
-		dc.Alsa.NoMMap = 1
-	}
-
-	dev, err := malgo.InitDevice(ctx.Context, dc, malgo.DeviceCallbacks{
+	cbs := malgo.DeviceCallbacks{
 		Data: func(pOutput, _ []byte, frameCount uint32) {
 			fillPlayback(pOutput, frameCount)
 		},
 		Stop: scheduleRecoverFromMalgoStop,
-	})
-	if err != nil {
-		return err
+	}
+
+	buildDC := func() malgo.DeviceConfig {
+		dc := malgo.DefaultDeviceConfig(malgo.Playback)
+		dc.PerformanceProfile = malgo.LowLatency
+		dc.Playback.Format = malgo.FormatS16
+		dc.Playback.Channels = channelCount
+		dc.SampleRate = uint32(sr)
+		dc.PeriodSizeInFrames = bufferFrames
+		dc.Periods = PlaybackPeriods
+		if runtime.GOOS == "linux" {
+			dc.Alsa.NoMMap = 1
+		}
+		return dc
+	}
+
+	tryOpen := func(useSpecific bool, id malgo.DeviceID) (*malgo.Device, error) {
+		dc := buildDC()
+		if useSpecific {
+			dc.Playback.DeviceID = playbackDeviceIDPtr(id)
+		} else {
+			dc.Playback.DeviceID = nil
+		}
+		return malgo.InitDevice(ctx.Context, dc, cbs)
+	}
+
+	var dev *malgo.Device
+	var err error
+
+	if pref != "" {
+		info, found, ferr := findPlaybackDeviceInfoByIDString(ctx, pref)
+		if ferr != nil {
+			return ferr
+		}
+		if found {
+			dev, err = tryOpen(true, info.ID)
+			if err != nil {
+				dev, err = tryOpen(false, malgo.DeviceID{})
+				if err != nil {
+					return err
+				}
+				setPlaybackUsingFallback(true)
+			} else {
+				setPlaybackUsingFallback(false)
+			}
+		} else {
+			setPlaybackUsingFallback(true)
+			dev, err = tryOpen(false, malgo.DeviceID{})
+			if err != nil {
+				return err
+			}
+		}
+	} else {
+		dev, err = tryOpen(false, malgo.DeviceID{})
+		if err != nil {
+			return err
+		}
+		setPlaybackUsingFallback(false)
 	}
 
 	if err := dev.Start(); err != nil {
@@ -173,26 +222,36 @@ func ResetPlayerPipeline() error {
 	defer suppressStopRecover.Store(false)
 
 	initMu.Lock()
-	defer initMu.Unlock()
-
 	if !initialized || ctx == nil {
+		initMu.Unlock()
 		return nil
 	}
+	sr := sampleRateStored
+	alloc := ctx
+	oldDev := device
+	device = nil
+	initMu.Unlock()
 
-	if device != nil {
-		_ = device.Stop()
-		device.Uninit()
-		device = nil
+	if oldDev != nil {
+		_ = oldDev.Stop()
+		oldDev.Uninit()
 	}
 
 	Clear()
 
-	return openDevice(sampleRateStored)
+	initMu.Lock()
+	defer initMu.Unlock()
+	if !initialized || ctx == nil || ctx != alloc {
+		return nil
+	}
+	return openDevice(sr)
 }
 
 // Close stops playback and releases the miniaudio context.
 func Close() {
+	stopEndpointMonitor()
 	stopWindowsDeviceNotifications()
+	waitRecoverWorkerIdle()
 
 	suppressStopRecover.Store(true)
 	defer suppressStopRecover.Store(false)

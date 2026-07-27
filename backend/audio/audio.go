@@ -55,7 +55,7 @@ func NewAudio(formatType AudioFormat, file io.ReadCloser) (*Audio, error) {
 // AudioPlayer is an interface for playing audio files.
 type AudioPlayer interface {
 	Play(audio *Audio, effects EffectsConfig) error
-	// RecoverPlayback resumes the underlying output device after suspend or driver loss; no-op before first Play.
+	// RecoverPlayback reopens the output pipeline (same as toggling playback); initializes audio on first use.
 	RecoverPlayback() error
 }
 
@@ -99,10 +99,8 @@ func (a *audioPlayerImpl) ensureInitialized() error {
 }
 
 func (a *audioPlayerImpl) RecoverPlayback() error {
-	a.initMutex.Lock()
-	defer a.initMutex.Unlock()
-	if !a.initialized {
-		return nil
+	if err := a.ensureInitialized(); err != nil {
+		return err
 	}
 	return maloutput.RequestPipelineRecoverForced("recover_playback")
 }
@@ -135,4 +133,37 @@ func (a *audioPlayerImpl) maybeResetPipelineAfterIdle() {
 		maloutput.RequestPipelineRecover("idle_silence")
 	}
 	a.lastPlayUnixNs.Store(now.UnixNano())
+}
+
+// PlaybackOutputDeviceInfo describes one playback output (settings UI).
+type PlaybackOutputDeviceInfo = maloutput.PlaybackOutputDeviceInfo
+
+// ListPlaybackOutputDevices returns playback devices; initializes audio output if needed.
+func ListPlaybackOutputDevices() ([]PlaybackOutputDeviceInfo, error) {
+	a := GetAudioPlayer().(*audioPlayerImpl)
+	if err := a.ensureInitialized(); err != nil {
+		return nil, err
+	}
+	return maloutput.ListPlaybackOutputDevices()
+}
+
+// SetPreferredPlaybackOutputDevice sets the device id (empty = OS default) and reopens the stream if already running.
+func SetPreferredPlaybackOutputDevice(id string) error {
+	maloutput.SetPreferredPlaybackDeviceID(id)
+	return maloutput.RequestPipelineRecoverForcedIfInitialized("playback_output_device_change")
+}
+
+// ApplyPreferredPlaybackOutputDeviceOnStartup stores routing before the first maloutput Init.
+func ApplyPreferredPlaybackOutputDeviceOnStartup(id string) {
+	maloutput.SetPreferredPlaybackDeviceID(id)
+}
+
+// PreferredPlaybackOutputDevice returns the in-memory preferred device id.
+func PreferredPlaybackOutputDevice() string {
+	return maloutput.PreferredPlaybackDeviceID()
+}
+
+// PlaybackOutputUsingFallback reports whether output fell back to the OS default while a specific device remains selected.
+func PlaybackOutputUsingFallback() bool {
+	return maloutput.PlaybackUsingFallback()
 }

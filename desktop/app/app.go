@@ -57,6 +57,7 @@ func Init(c context.Context) error {
 	ApplyAudioEffectsFromPreferences()
 	// Apply saved volume preferences
 	ApplyVolumeFromPreferences()
+	ApplyPlaybackDeviceFromPreferences()
 	// Apply saved OSK Helper preferences
 	ApplyOSKHelperFromPreferences()
 	ApplyInAppFocusProfilesFromPreferences()

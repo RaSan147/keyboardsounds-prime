@@ -43,6 +43,7 @@ type OSKHelperState struct {
 	DismissAfter      int64  `json:"dismissAfter"` // milliseconds
 	MonitorIndex      int    `json:"monitorIndex"`
 	ClickOverlayShowsApp bool `json:"clickOverlayShowsApp"`
+	ShowSingleKeys       bool `json:"showSingleKeys"`
 }
 
 // GetState returns the current OSK Helper configuration
@@ -68,6 +69,7 @@ func (b *OSKHelperBinding) GetState() OSKHelperState {
 		DismissAfter:         config.DismissAfter.Milliseconds(),
 		MonitorIndex:         config.MonitorIndex,
 		ClickOverlayShowsApp: clickShows,
+		ShowSingleKeys:       kbsApp.GetOSKHelperShowSingleKeys(),
 	}
 }
 
@@ -90,6 +92,12 @@ func (b *OSKHelperBinding) SetClickOverlayShowsApp(enabled bool) {
 	uiPrefsLock.Unlock()
 	oskhelpers.SetClickOverlayShowsApp(enabled)
 	_ = saveUIPreferences()
+}
+
+// SetShowSingleKeys enables showing plain keys (without Ctrl/Alt/Win) on the on-screen overlay.
+func (b *OSKHelperBinding) SetShowSingleKeys(enabled bool) {
+	kbsApp.SetOSKHelperShowSingleKeys(enabled)
+	SaveOSKHelperToPreferences()
 }
 
 // SetEnabled enables or disables the OSK Helper

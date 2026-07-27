@@ -9,9 +9,13 @@ param(
 
 $ErrorActionPreference = "Stop"
 
+. "$PSScriptRoot\build-env.ps1"
+
 $repoRoot = Split-Path -Parent $PSScriptRoot
 $frontend = Join-Path $repoRoot "desktop\frontend"
 $desktop = Join-Path $repoRoot "desktop"
+
+Write-Host "==> build env: CGO_ENABLED=$env:CGO_ENABLED GOFLAGS=$env:GOFLAGS GOCACHE=$env:GOCACHE"
 
 Write-Host "==> frontend: npm + vite build"
 Push-Location $frontend
@@ -26,14 +30,11 @@ try {
     Pop-Location
 }
 
-Write-Host "==> desktop: wails build"
+Write-Host "==> desktop: wails build (ldflags: $script:WailsLdFlags)"
 Push-Location $desktop
 try {
-    if ($WailsArgs.Count -gt 0) {
-        & wails build @WailsArgs
-    } else {
-        & wails build
-    }
+    $wailsBuildArgs = @("-ldflags", $script:WailsLdFlags) + $WailsArgs
+    & wails build @wailsBuildArgs
 } finally {
     Pop-Location
 }

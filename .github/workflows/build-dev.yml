@@ -153,7 +153,9 @@ jobs:
 
       - name: Build application and installer
         working-directory: desktop
+        shell: pwsh
         run: |
+          . ../scripts/build-env.ps1
           $makensis = Get-Command makensis -ErrorAction SilentlyContinue
           if ($makensis) {
             Write-Host "makensis found at: $($makensis.Source)"
@@ -162,7 +164,7 @@ jobs:
             Write-Host "Current PATH: $env:PATH"
             exit 1
           }
-          wails build --nsis
+          wails build --nsis -ldflags $script:WailsLdFlags
 
       - name: Find installer
         id: find_installer

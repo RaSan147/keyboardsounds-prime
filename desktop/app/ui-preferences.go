@@ -67,6 +67,8 @@ type OSKHelperPreferences struct {
 	MonitorIndex      int    `json:"monitorIndex"`
 	// ClickOverlayShowsApp (macOS): clicking the on-screen modifier overlay shows the main window (except the close button).
 	ClickOverlayShowsApp bool `json:"clickOverlayShowsApp"`
+	// ShowSingleKeys shows individual keys (e.g. D) without Ctrl/Alt/Win held; Shift-only still does not show.
+	ShowSingleKeys bool `json:"showSingleKeys"`
 }
 
 // UIPreferences stores persistent UI state
@@ -80,6 +82,8 @@ type UIPreferences struct {
 	SystemTrayEnabled           bool                    `json:"systemTrayEnabled"`
 	CustomTitleBarEnabled       bool                    `json:"customTitleBarEnabled"`
 	HideStatusBoxDefaultProfile bool                    `json:"hideStatusBoxDefaultProfile"`
+	// PlaybackOutputDeviceID is the miniaudio playback device id (hex), or empty to follow the OS default.
+	PlaybackOutputDeviceID string `json:"playbackOutputDeviceID"`
 	// In-app profile overrides when the desktop app is focused and global defaults apply (Windows/macOS).
 	InAppKeyboardProfile *string `json:"inAppKeyboardProfile,omitempty"`
 	InAppMouseProfile    *string `json:"inAppMouseProfile,omitempty"`
@@ -394,6 +398,31 @@ func SetHideStatusBoxDefaultProfile(hide bool) error {
 	return saveUIPreferences()
 }
 
+// GetPlaybackOutputDeviceID returns persisted miniaudio output device id, or empty for OS default.
+func GetPlaybackOutputDeviceID() string {
+	uiPrefsLock.RLock()
+	defer uiPrefsLock.RUnlock()
+	if uiPrefs == nil {
+		return ""
+	}
+	return uiPrefs.PlaybackOutputDeviceID
+}
+
+// SavePlaybackOutputDeviceToPreferences persists the chosen output device id (empty = OS default).
+func SavePlaybackOutputDeviceToPreferences(id string) error {
+	uiPrefsLock.Lock()
+	if uiPrefs != nil {
+		uiPrefs.PlaybackOutputDeviceID = id
+	}
+	uiPrefsLock.Unlock()
+	return saveUIPreferences()
+}
+
+// ApplyPlaybackDeviceFromPreferences applies saved output device routing before first audio Init.
+func ApplyPlaybackDeviceFromPreferences() {
+	audio.ApplyPreferredPlaybackOutputDeviceOnStartup(GetPlaybackOutputDeviceID())
+}
+
 func cloneOptionalStringPtr(p *string) *string {
 	if p == nil {
 		return nil
@@ -600,6 +629,7 @@ func ApplyOSKHelperFromPreferences() {
 
 	// Apply OSK Helper settings
 	kbsApp.SetOSKHelperEnabled(oskPrefs.Enabled)
+	kbsApp.SetOSKHelperShowSingleKeys(oskPrefs.ShowSingleKeys)
 	kbsApp.SetOSKHelperConfig(oskhelpers.OSKHelperConfig{
 		FontSize:          oskPrefs.FontSize,
 		FontColor:         oskPrefs.FontColor,
@@ -618,6 +648,7 @@ func ApplyOSKHelperFromPreferences() {
 func SaveOSKHelperToPreferences() error {
 	// Get current state from application
 	enabled := kbsApp.GetOSKHelperEnabled()
+	showSingleKeys := kbsApp.GetOSKHelperShowSingleKeys()
 	config := kbsApp.GetOSKHelperConfig()
 
 	// Update preferences (need write lock for this part)
@@ -628,6 +659,7 @@ func SaveOSKHelperToPreferences() error {
 	}
 	uiPrefs.OSKHelper = OSKHelperPreferences{
 		Enabled:              enabled,
+		ShowSingleKeys:       showSingleKeys,
 		FontSize:             config.FontSize,
 		FontColor:            config.FontColor,
 		BackgroundColor:      config.BackgroundColor,

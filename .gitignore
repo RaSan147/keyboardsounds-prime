@@ -4,6 +4,7 @@ desktop/*.exe
 desktop/build/windows/installer/tmp
 desktop/build/windows/installer/wails_tools.nsh
 desktop/frontend/wailsjs
+.gocache
 *.deb
 .DS_Store
 embedded.provisionprofile

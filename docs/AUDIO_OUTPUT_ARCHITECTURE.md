@@ -10,7 +10,7 @@ This document describes **how keyboard/mouse sounds reach the speakers** after t
 |--------|--------|
 | `github.com/gopxl/beep/v2/speaker` → **oto** (WASAPI on Windows) | `backend/audio/maloutput` → **gen2brain/malgo** (miniaudio) |
 | Single global oto **Context**; `RecoverPlayback` = `speaker.Resume()` + `Clear()` | `ResetPlayerPipeline` = stop device, `Uninit`, **re-`InitDevice` + `Start`** on the same miniaudio context |
-| No systematic handling for **default device change** or **silent stalls** | **Unified recovery funnel**, optional **Windows plug/unplug notifications**, **TTL-throttled enumeration**, **idle reopen**, **`Stop` callback** |
+| No systematic handling for **default device change** or **silent stalls** | **Unified recovery funnel**, optional **Windows plug/unplug notifications**, **TTL-throttled enumeration on Play**, **lightweight default-endpoint poll**, **idle reopen**, **`Stop` callback** |
 
 **Decode and DSP are unchanged:** profiles still use **gopxl/beep** for decoding (`mp3`/`wav`), resampling, buffers, effects (EQ, pitch, etc.). Only the **final PCM output path** switched from beep’s `speaker` package to **maloutput**.
 
@@ -25,11 +25,11 @@ This document describes **how keyboard/mouse sounds reach the speakers** after t
 | [`backend/audio/audio.go`](../backend/audio/audio.go) | `AudioPlayer` implementation: `Init` via `maloutput.Init`, `Play` → `maloutput.Play`, `RecoverPlayback` → `RequestPipelineRecoverForced`, idle → `RequestPipelineRecover` |
 | [`backend/audio/env_tunables.go`](../backend/audio/env_tunables.go) | `BufferDuration`, `IdlePipelineResetThreshold` from env (see §7) |
 | [`backend/audio/maloutput/output.go`](../backend/audio/maloutput/output.go) | miniaudio **context**, **device**, `openDevice`, **data callback** (`fillPlayback`), `ResetPlayerPipeline`, `Close` |
-| [`backend/audio/maloutput/recover.go`](../backend/audio/maloutput/recover.go) | `prePlayHealthCheck`, `requestPipelineRecover`, `RequestPipelineRecover` / `RequestPipelineRecoverForced`, `syncBaselineAfterRecover`, `scheduleRecoverFromMalgoStop` |
-| [`backend/audio/maloutput/tunables.go`](../backend/audio/maloutput/tunables.go) | `EnumTTL`, `ResetDebounce`, `WinDeviceNotifyDebounce`, `PlaybackPeriods` from env |
-| [`backend/audio/maloutput/device_notify_windows.go`](../backend/audio/maloutput/device_notify_windows.go) | `//go:build windows` — **arduino/go-win32-utils** device notification → `RequestPipelineRecover` (debounced) |
+| [`backend/audio/maloutput/recover.go`](../backend/audio/maloutput/recover.go) | `prePlayHealthCheck`, default-endpoint **monitor** goroutine, `requestPipelineRecover`, `RequestPipelineRecover` / `RequestPipelineRecoverForced`, `syncBaselineAfterRecover`, `scheduleRecoverFromMalgoStop` |
+| [`backend/audio/maloutput/tunables.go`](../backend/audio/maloutput/tunables.go) | `EnumTTL`, `EndpointPollInterval`, `ResetDebounce`, `PlaybackPeriods` from env |
+| [`backend/audio/maloutput/device_notify_windows.go`](../backend/audio/maloutput/device_notify_windows.go) | `//go:build windows` — no-op (endpoint monitor handles device changes; avoids hidden-window USB notify) |
 | [`backend/audio/maloutput/notify_stub.go`](../backend/audio/maloutput/notify_stub.go) | `//go:build !windows` — no-op `start`/`stop` |
-| [`backend/manager/manager.go`](../backend/manager/manager.go) | `Enable` / `recoverAudioOutput` still call `audioPlayer.RecoverPlayback()` (now forced recover path) |
+| [`backend/app/app.go`](../backend/app/app.go) | `Application.Enable` calls `recoverAudioOutput` → `audioPlayer.RecoverPlayback()` → `RequestPipelineRecoverForced` |
 
 **Removed from the main hot path:** `beep/speaker` and direct **oto** use in app code. **oto** may still appear in **`go.sum`** as a **transitive** dependency of **gopxl/beep**; that is expected until beep’s module graph changes.
 
@@ -87,14 +87,14 @@ All automatic and many manual recoveries go through **`requestPipelineRecover(re
 
 1. **Debounce** (unless `force`): if last reset was within **`ResetDebounce`** (`KBS_AUDIO_RESET_DEBOUNCE_MS`, default **400 ms**), skip (debug log).
 2. **`ResetPlayerPipeline()`**: see §6.
-3. **`syncBaselineAfterRecover()`**: enumerate **`malgo.Context.Devices(Playback)`**, find **default** endpoint, update **`lastDefaultID`** and **`lastEnumAt`** so **`prePlayHealthCheck`** does not immediately re-fire enumeration.
+3. **`syncBaselineAfterRecover()`** (or **`updatePlaybackEndpointBaseline(ctx)`** from **`Init`**, which must not take **`initMu`** while **`Init` already holds it**): enumerate **`malgo.Context.Devices(Playback)`**, find **default** endpoint, update **`lastDefaultID`** and **`lastEnumAt`** so **`prePlayHealthCheck`** does not immediately re-fire enumeration.
 
 **Exported APIs:**
 
 | Function | Debounce | Typical callers |
 |----------|----------|-----------------|
-| `RequestPipelineRecover(reason)` | Yes | Idle silence, health, malgo Stop (async), Windows notify |
-| `RequestPipelineRecoverForced(reason)` | No | **`RecoverPlayback`** (toggle playback / manager enable path) |
+| `RequestPipelineRecover(reason)` | Yes | Idle silence, device-not-running check, malgo Stop (async) |
+| `RequestPipelineRecoverForced(reason)` | No | **`RecoverPlayback`**, **default playback device changed** (monitor + `prePlayHealthCheck`), **Windows device notify** (after callback debounce) |
 
 **Reason strings** are used for logging (`logRecover`): routine paths often **Debug**, user-visible / routing changes often **Info**. See `logRecover` for the exact mapping.
 
@@ -121,22 +121,22 @@ Environment variables are summarized in §7 below (same keys as `backend/audio/e
 | `KBS_AUDIO_BUFFER_MS` | `audio` (`env_tunables.go`) | Callback period (latency vs stability). |
 | `KBS_IDLE_RESET_MINUTES` | `audio` | After this many minutes **without** scheduling sounds, **`RequestPipelineRecover("idle_silence")`**. |
 | `KBS_AUDIO_ENUM_TTL_MS` | `maloutput` (`tunables.go`) | Minimum time between **`Context.Devices`** calls inside **`prePlayHealthCheck`**. |
+| `KBS_AUDIO_ENDPOINT_POLL_MS` | `maloutput` | Interval for the **background default playback endpoint** check (separate from **`EnumTTL`**). |
 | `KBS_AUDIO_RESET_DEBOUNCE_MS` | `maloutput` | Minimum gap between **debounced** automatic resets. |
 | `KBS_AUDIO_PERIODS` | `maloutput` | miniaudio **`periods`** (buffer queue depth). |
-| `KBS_AUDIO_WIN_NOTIFY_DEBOUNCE_MS` | `maloutput` | Windows: debounce **arduino** notification bursts. |
 
 Env is read **at package `init`** for these vars; restart the process to apply changes.
 
 ---
 
-## 8. Health checks (no background ticker)
+## 8. Health checks (Play path + default-endpoint monitor)
 
 **`prePlayHealthCheck`** runs at the start of **`maloutput.Play`**:
 
 1. **Cheap:** if **`device.IsStarted()`** is false → **`requestPipelineRecover("playback_device_not_running")`**.
-2. **Expensive (TTL):** if **`EnumTTL`** elapsed, **`Devices(Playback)`**, compare **default** device **`ID`** to **`lastDefaultID`** → **`requestPipelineRecover("default_playback_device_changed")`** if changed.
+2. **Expensive (TTL):** if **`EnumTTL`** elapsed, **`Devices(Playback)`**, compare **default** device **`ID`** to **`lastDefaultID`** → **`RequestPipelineRecoverForced("default_playback_device_changed")`** if changed.
 
-There is **no** fixed-interval goroutine polling the OS for health; **Windows** adds **event-ish** hints via §9.
+A **separate goroutine** (started from **`maloutput.Init`**, stopped in **`Close`**) polls the default playback endpoint on **`EndpointPollInterval`** (`KBS_AUDIO_ENDPOINT_POLL_MS`, default **1s**) so **default device** changes are noticed **without** keypresses.
 
 ---
 
@@ -144,11 +144,7 @@ There is **no** fixed-interval goroutine polling the OS for health; **Windows** 
 
 **File:** [`device_notify_windows.go`](../backend/audio/maloutput/device_notify_windows.go) (`//go:build windows`).
 
-- Uses **`github.com/arduino/go-win32-utils/devicenotification`** (hidden window + **`RegisterDeviceNotification`**). This targets **USB-oriented device interface** notifications; it is **not** a full **IMMNotificationClient** “default endpoint changed” implementation.
-- Callbacks are **debounced** with **`WinDeviceNotifyDebounce`** then **`RequestPipelineRecover("windows_device_notification")`**.
-- **`Init`** starts notifications; **`Close`** cancels the context (WM_QUIT path inside the library).
-
-Non-Windows builds use **`notify_stub.go`** (empty start/stop).
+USB plug/unplug via a **hidden Win32 message window** was removed (previously **`arduino/go-win32-utils`**, a common AV heuristic). **Default playback endpoint** changes are detected by the **endpoint monitor** (§8) instead.
 
 ---
 
@@ -158,9 +154,9 @@ Non-Windows builds use **`notify_stub.go`** (empty start/stop).
 
 ---
 
-## 11. Interaction with `manager.Enable`
+## 11. Interaction with `Application.Enable`
 
-[`manager.Enable`](../backend/manager/manager.go) calls **`recoverAudioOutput()`** → **`audioPlayer.RecoverPlayback()`** → **`RequestPipelineRecoverForced("recover_playback")`** when the user enables playback or calls Enable while already enabled (same as “kick the pipeline” after sleep/driver weirdness).
+[`Application.Enable`](../backend/app/app.go) calls **`recoverAudioOutput()`** → **`audioPlayer.RecoverPlayback()`** → **`RequestPipelineRecoverForced("recover_playback")`** when the user enables playback or calls Enable while already enabled (same as “kick the pipeline” after sleep/driver weirdness).
 
 ---
 
@@ -168,9 +164,10 @@ Non-Windows builds use **`notify_stub.go`** (empty start/stop).
 
 1. **Do not block** inside the malgo **Data** or **Stop** callbacks; recovery from Stop is **async**.
 2. **`suppressStopRecover`** must wrap **any** intentional **`Stop`/`Uninit`** path that could invoke **Stop**, or you risk **re-entrant recover storms**.
-3. **Cross-compiling** without CGO (e.g. `CGO_ENABLED=0`) **will fail** for packages importing **malgo**.
-4. **Enumeration cost:** lowering **`EnumTTL`** improves responsiveness to **default device** changes but increases work on **every key burst** once TTL expires — balance with Windows notifications + debounces.
-5. **Exclusive WASAPI / explicit `DeviceID`:** malgo supports **`DeviceConfig.Playback.DeviceID`**; not wired yet — would require UI + persistence (see plan out-of-scope items).
+3. **`initMu` is not re-entrant:** do not call **`syncBaselineAfterRecover()`** (or anything that **`Lock`s `initMu`**) from inside **`maloutput.Init`** while **`Init` holds `initMu`** — use **`updatePlaybackEndpointBaseline(ctx)`** with the context pointer already in scope.
+4. **Cross-compiling** without CGO (e.g. `CGO_ENABLED=0`) **will fail** for packages importing **malgo**.
+5. **Enumeration cost:** lowering **`EnumTTL`** improves responsiveness to **default device** changes but increases work on **every key burst** once TTL expires — balance with Windows notifications + debounces.
+6. **Exclusive WASAPI / explicit `DeviceID`:** malgo supports **`DeviceConfig.Playback.DeviceID`**; not wired yet — would require UI + persistence (see plan out-of-scope items).
 
 ---
 
@@ -185,6 +182,6 @@ Non-Windows builds use **`notify_stub.go`** (empty start/stop).
 
 1. **Toggle playback off/on** — exercises **`RequestPipelineRecoverForced`**.
 2. **Logs** — search for `maloutput: resetting audio pipeline` / `pipeline reset failed`.
-3. **Default output changed** — verify **`prePlayHealthCheck`** baseline (`default_playback_device_changed`) or Windows notify (`windows_device_notification`).
+3. **Default output changed** — verify **`prePlayHealthCheck`** / **endpoint monitor** (`default_playback_device_changed`) or Windows notify (`windows_device_notification`).
 4. **Long idle** — **`idle_silence`** path; tune **`KBS_IDLE_RESET_MINUTES`**.
 5. **Driver/USB** — OS-level issues may still require replug or reboot; this stack only **reopens** the miniaudio device on the **current default** (unless explicit device ID is added later).

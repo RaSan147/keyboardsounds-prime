@@ -100,6 +100,7 @@ type Application struct {
 	lastOSKComboDisplay     string // last "modifier + key" string shown; kept visible until modifier state or combo changes
 	lastOSKShouldShow       bool   // true while overlay should be up (trigger modifier chord); avoids restarting ClearOnScreenText timer on every plain key
 	oskForceDismissedByUser bool   // user clicked X; keep overlay hidden until all keys released
+	oskShowSingleKeys       bool   // when true, show plain keys (e.g. D) without Ctrl/Alt/Win; Shift-only still hidden
 
 	// Mouse Listener
 	mouseListener listener.MouseListener
@@ -273,15 +274,16 @@ func NewApp(cfgDir string) (*Application, error) {
 // attempts to recover the audio output device (same as after resume from sleep).
 func (m *Application) Enable() error {
 	m.enabledLock.Lock()
-	defer m.enabledLock.Unlock()
 
 	if m.enabled {
+		m.enabledLock.Unlock()
 		m.recoverAudioOutput()
 		return nil
 	}
 
 	// Listener not implemented, return early.
 	if m.keyboardListener == nil {
+		m.enabledLock.Unlock()
 		return ErrListenerNotImplemented
 	}
 
@@ -294,6 +296,7 @@ func (m *Application) Enable() error {
 		m.listenerCancel()
 		m.listenerCtx = nil
 		m.listenerCancel = nil
+		m.enabledLock.Unlock()
 		return err
 	}
 
@@ -328,6 +331,7 @@ func (m *Application) Enable() error {
 	}
 
 	m.enabled = true
+	m.enabledLock.Unlock()
 	m.recoverAudioOutput()
 	return nil
 }
@@ -609,4 +613,20 @@ func (m *Application) GetOSKHelperConfig() oskhelpers.OSKHelperConfig {
 	m.oskHelperLock.RLock()
 	defer m.oskHelperLock.RUnlock()
 	return *m.oskHelperConfig
+}
+
+func (m *Application) SetOSKHelperShowSingleKeys(enabled bool) {
+	m.oskHelperLock.Lock()
+	m.oskShowSingleKeys = enabled
+	m.oskHelperLock.Unlock()
+
+	for _, delegate := range oskHelperStateChangedDelegates {
+		go delegate()
+	}
+}
+
+func (m *Application) GetOSKHelperShowSingleKeys() bool {
+	m.oskHelperLock.RLock()
+	defer m.oskHelperLock.RUnlock()
+	return m.oskShowSingleKeys
 }

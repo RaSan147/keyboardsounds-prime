@@ -3,6 +3,7 @@ package app
 import (
 	"log/slog"
 
+	"github.com/RaSan147/keyboardsounds-prime/backend/audio"
 	"github.com/RaSan147/keyboardsounds-prime/backend/profile"
 	"github.com/RaSan147/keyboardsounds-prime/backend/rules"
 )
@@ -192,4 +193,27 @@ func (s *StatusPanel) UnmuteMouse() error {
 func (s *StatusPanel) ToggleMuteMouse() error {
 	kbsApp.ToggleMuteMouse()
 	return SaveVolumeToPreferences()
+}
+
+// GetPlaybackOutputDevices lists playback output devices (initializes audio engine if needed).
+func (s *StatusPanel) GetPlaybackOutputDevices() ([]audio.PlaybackOutputDeviceInfo, error) {
+	return audio.ListPlaybackOutputDevices()
+}
+
+// GetPlaybackOutputDeviceID returns the persisted preferred device id (empty = OS default).
+func (s *StatusPanel) GetPlaybackOutputDeviceID() string {
+	return GetPlaybackOutputDeviceID()
+}
+
+// GetPlaybackOutputUsingFallback is true when a specific device is selected but output is on the OS default.
+func (s *StatusPanel) GetPlaybackOutputUsingFallback() bool {
+	return audio.PlaybackOutputUsingFallback()
+}
+
+// SetPlaybackOutputDeviceID persists the choice and reopens the output stream when already initialized.
+func (s *StatusPanel) SetPlaybackOutputDeviceID(id string) error {
+	if err := SavePlaybackOutputDeviceToPreferences(id); err != nil {
+		return err
+	}
+	return audio.SetPreferredPlaybackOutputDevice(id)
 }
