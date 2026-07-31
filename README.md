@@ -23,7 +23,7 @@ Website: [keyboardsounds.pro](https://keyboardsounds.pro/)
 
 **Requirements**
 
-- **Go** `1.25.4` or newer (see `desktop/go.mod`)
+- **Go** `1.26.2` or newer (see `desktop/go.mod`)
 - **Node.js** `20` and npm (for the Vite/React frontend)
 - **[Wails](https://wails.io/) v2** CLI, e.g. `go install github.com/wailsapp/wails/v2/cmd/wails@latest`
 - **Linux only:** WebKitGTK and related dev packages for your distro (for example `libwebkit2gtk-4.1-dev`, `libasound2-dev`—see CI and [Wails prerequisites](https://wails.io/docs/gettingstarted/installation))

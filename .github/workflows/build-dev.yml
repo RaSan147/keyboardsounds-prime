@@ -21,7 +21,7 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
-          go-version: "1.25.4"
+          go-version: "1.26.2"
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -32,7 +32,7 @@ jobs:
 
       - name: Install Wails CLI
         run: |
-          go install github.com/wailsapp/wails/v2/cmd/wails@latest
+          go install github.com/wailsapp/wails/v2/cmd/wails@v2.13.0
           echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
 
       - name: Install frontend dependencies
@@ -89,7 +89,7 @@ jobs:
       - name: Upload DMG artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Keyboard-Sounds-Pro-macos-dmg
+          name: Keyboard-Sounds-Prime-macos-dmg
           path: desktop/build/bin/*.dmg
           if-no-files-found: error
 
@@ -102,7 +102,7 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
-          go-version: "1.25.4"
+          go-version: "1.26.2"
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -128,7 +128,7 @@ jobs:
 
       - name: Install Wails CLI
         run: |
-          go install github.com/wailsapp/wails/v2/cmd/wails@latest
+          go install github.com/wailsapp/wails/v2/cmd/wails@v2.13.0
           echo "$env:USERPROFILE\go\bin" >> $env:GITHUB_PATH
 
       - name: Set build version
@@ -209,7 +209,7 @@ jobs:
             exit 1
           }
 
-          $newName = "Keyboard-Sounds-Pro-Installer-Windows-amd64.exe"
+          $newName = "Keyboard-Sounds-Prime-Installer-Windows-amd64.exe"
           $newPath = Join-Path (Split-Path $fullPath -Parent) $newName
 
           Move-Item -Path $fullPath -Destination $newPath -Force
@@ -223,6 +223,6 @@ jobs:
       - name: Upload Windows installer artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Keyboard-Sounds-Pro-windows-installer
+          name: Keyboard-Sounds-Prime-windows-installer
           path: ${{ steps.rename_installer.outputs.installer_path }}
           if-no-files-found: error

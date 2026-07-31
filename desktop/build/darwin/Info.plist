@@ -19,7 +19,7 @@
         <key>NSAppleEventsUsageDescription</key>
         <string>Used to detect the focused application for properly triggering application rules.</string>
         <key>NSInputMonitoringUsageDescription</key>
-        <string>Keyboard Sounds Pro monitors keyboard and mouse input to play sounds as you type and click.</string>
+        <string>Keyboard Sounds Prime monitors keyboard and mouse input to play sounds as you type and click.</string>
         <key>CFBundleGetInfoString</key>
         <string>{{.Info.Comments}}</string>
         <key>CFBundleShortVersionString</key>

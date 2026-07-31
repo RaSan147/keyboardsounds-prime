@@ -20,38 +20,47 @@ type Source struct {
 
 // GetSourceConfig gets the source configuration for a source.
 func (s *Source) GetSourceConfig() (SourceConfig, error) {
-	switch s.Source.(type) {
+	switch src := s.Source.(type) {
 	case string:
-		srcString := s.Source.(string)
+		srcString := src
 		return SourceConfig{
 			Press:   &srcString,
 			Release: nil,
 		}, nil
+	// yaml.v3 decodes mappings as map[string]any, yaml.v2 as map[any]any.
+	// Both are accepted so profiles stay readable by either decoder.
+	case map[string]any:
+		return sourceConfigFromMap(src), nil
 	case map[any]any:
-		sourceConfig := s.Source.(map[any]any)
-
-		var (
-			press   *string
-			release *string
-		)
-
-		if pressAny, ok := sourceConfig["press"]; ok {
-			if pressStr, ok := pressAny.(string); ok {
-				press = &pressStr
+		normalized := make(map[string]any, len(src))
+		for key, value := range src {
+			if keyString, ok := key.(string); ok {
+				normalized[keyString] = value
 			}
 		}
-
-		if releaseAny, ok := sourceConfig["release"]; ok {
-			if releaseStr, ok := releaseAny.(string); ok {
-				release = &releaseStr
-			}
-		}
-
-		return SourceConfig{
-			Press:   press,
-			Release: release,
-		}, nil
+		return sourceConfigFromMap(normalized), nil
 	default:
 		return SourceConfig{}, fmt.Errorf("invalid source type: %T", s.Source)
+	}
+}
+
+// sourceConfigFromMap reads the press and release entries of a source mapping.
+func sourceConfigFromMap(source map[string]any) SourceConfig {
+	var (
+		press   *string
+		release *string
+	)
+
+	if pressStr, ok := source["press"].(string); ok {
+		press = &pressStr
+	}
+
+	if releaseStr, ok := source["release"].(string); ok {
+		release = &releaseStr
+	}
+
+	return SourceConfig{
+		Press:   press,
+		Release: release,
 	}
 }

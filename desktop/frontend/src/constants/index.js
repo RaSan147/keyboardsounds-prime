@@ -40,9 +40,6 @@ export function getMenuItemsForPlatform(platform) {
   return menuItems;
 }
 
-// Mock profile list - replace with actual profiles later
-export const profiles = ['mx-brown', 'blue-alps', 'cherry-red', 'custom-1', 'custom-2'];
-
 export const defaultEqualizerBands = [
   { freq: 60, gain: 0 },      // Sub-bass
   { freq: 170, gain: 0 },     // Bass

@@ -7,7 +7,7 @@ import (
 	"sync"
 
 	"github.com/RaSan147/keyboardsounds-prime/backend/key"
-	"gopkg.in/yaml.v2"
+	"gopkg.in/yaml.v3"
 )
 
 // HotKeys is a collection of hotkey configurations.

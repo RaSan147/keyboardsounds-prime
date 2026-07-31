@@ -79,7 +79,7 @@ func GetAudioPlayer() AudioPlayer {
 	return audioPlayer
 }
 
-// ensureInitialized initializes the speaker if it hasn't been initialized yet.
+// ensureInitialized initializes the playback pipeline if needed.
 // This is thread-safe and will only initialize once.
 func (a *audioPlayerImpl) ensureInitialized() error {
 	a.initMutex.Lock()
@@ -106,7 +106,7 @@ func (a *audioPlayerImpl) RecoverPlayback() error {
 }
 
 func (a *audioPlayerImpl) Play(audio *Audio, effects EffectsConfig) error {
-	// Ensure speaker is initialized (thread-safe, only initializes once)
+	// Ensure the playback pipeline is initialized.
 	if err := a.ensureInitialized(); err != nil {
 		return err
 	}

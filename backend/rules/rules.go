@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"sync"
 
 	"github.com/samber/lo"
@@ -151,7 +152,51 @@ func LoadRules(dir string) error {
 
 	rulesCache.filePath = rulesPath
 
+	// Older versions could persist quoted app paths, which never match a running
+	// executable. Repair them in place; failing to rewrite the file is not fatal since
+	// the loaded rules are already corrected.
+	if normalizeRuleAppPaths(rulesCache) {
+		if repaired, err := json.Marshal(rulesCache); err == nil {
+			_ = os.WriteFile(rulesPath, repaired, 0644)
+		}
+	}
+
 	return nil
+}
+
+// NormalizeAppPath strips surrounding whitespace and double quotes from an app path.
+// Some sources report executable paths wrapped in quotes so that they survive being
+// passed to a shell, but a rule stores the path itself and must not include them.
+func NormalizeAppPath(appPath string) string {
+	return strings.TrimSpace(strings.Trim(strings.TrimSpace(appPath), `"`))
+}
+
+// normalizeRuleAppPaths normalizes the app path of every rule, discarding rules left with
+// an empty path or collapsing onto an earlier rule. It reports whether anything changed.
+func normalizeRuleAppPaths(r *rules) bool {
+	changed := false
+	seen := make(map[string]bool, len(r.Rules))
+	normalized := make([]Rule, 0, len(r.Rules))
+
+	for _, rule := range r.Rules {
+		appPath := NormalizeAppPath(rule.AppPath)
+		if appPath != rule.AppPath {
+			changed = true
+		}
+
+		if appPath == "" || seen[appPath] {
+			changed = true
+			continue
+		}
+
+		seen[appPath] = true
+		rule.AppPath = appPath
+		normalized = append(normalized, rule)
+	}
+
+	r.Rules = normalized
+
+	return changed
 }
 
 // IsValidGlobPattern checks if a given pattern is a valid glob pattern.
@@ -251,6 +296,11 @@ func UpsertRule(rule Rule) error {
 		return fmt.Errorf("no rules loaded")
 	}
 
+	rule.AppPath = NormalizeAppPath(rule.AppPath)
+	if rule.AppPath == "" {
+		return fmt.Errorf("app path is empty")
+	}
+
 	// Remove any existing rules for the same app path.
 	rulesCache.Rules = lo.Filter(rulesCache.Rules, func(r Rule, _ int) bool {
 		return r.AppPath != rule.AppPath
@@ -281,6 +331,8 @@ func RemoveRule(appPath string) error {
 	if rulesCache == nil {
 		return fmt.Errorf("no rules loaded")
 	}
+
+	appPath = NormalizeAppPath(appPath)
 
 	// Remove the rule.
 	rulesCache.Rules = lo.Filter(rulesCache.Rules, func(r Rule, _ int) bool {

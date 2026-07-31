@@ -1,5 +1,5 @@
-// Package maloutput drives playback via miniaudio (malgo) instead of oto/beep speaker.
-// It keeps the same mixer + sample pull model as the old speaker path for overlapping key sounds.
+// Package maloutput drives playback through miniaudio (malgo).
+// A beep mixer supplies overlapping key sounds to the miniaudio callback.
 package maloutput
 
 import (
@@ -74,7 +74,6 @@ func Init(sr beep.SampleRate, bufferSizeInSamples int) error {
 	initialized = true
 	updatePlaybackEndpointBaseline(ctx)
 	startEndpointMonitor()
-	startWindowsDeviceNotifications()
 	return nil
 }
 
@@ -250,7 +249,6 @@ func ResetPlayerPipeline() error {
 // Close stops playback and releases the miniaudio context.
 func Close() {
 	stopEndpointMonitor()
-	stopWindowsDeviceNotifications()
 	waitRecoverWorkerIdle()
 
 	suppressStopRecover.Store(true)

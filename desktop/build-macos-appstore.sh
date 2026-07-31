@@ -8,7 +8,7 @@
 ### Instead, simply run the following from the `desktop` directory.
 ###
 ###   ```
-###   wails build -platform darwin/uninversal
+###   wails build -platform darwin/universal
 ###   ```
 ###
 ### The output `.app` bundle will be placed in `build/bin`.
@@ -78,7 +78,8 @@ wails build -platform darwin/universal -clean
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BUILD_DIR="${SCRIPT_DIR}/build/bin"
-APP="${SCRIPT_DIR}/build/bin/Keyboard Sounds Pro.app"
+APP_NAME="$(jq -r '.outputfilename' "${SCRIPT_DIR}/wails.json")"
+APP="${BUILD_DIR}/${APP_NAME}.app"
 
 # Validate wails build
 
@@ -112,7 +113,7 @@ xattr -d com.apple.quarantine "$APP/Contents/Resources/iconfile.icns" || true
 codesign --timestamp --options=runtime -s "$APP_CERTIFICATE" -v --entitlements ./build/darwin/entitlements.plist "$APP"
 
 # Build PKG
-productbuild --sign "$PKG_CERTIFICATE" --component "$APP" /Applications "./build/bin/Keyboard Sounds Pro.pkg"
+productbuild --sign "$PKG_CERTIFICATE" --component "$APP" /Applications "./build/bin/Keyboard Sounds Prime.pkg"
 
 # Restore wails.json
 VERSION="dev"

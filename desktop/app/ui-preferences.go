@@ -7,7 +7,6 @@ import (
 	"sync"
 	"time"
 
-	"github.com/google/uuid"
 	kbs "github.com/RaSan147/keyboardsounds-prime/backend"
 	kbsapp "github.com/RaSan147/keyboardsounds-prime/backend/app"
 	"github.com/RaSan147/keyboardsounds-prime/backend/audio"
@@ -28,11 +27,6 @@ func normalizeEnabledSoundVariant(s string) string {
 	default:
 		return EnabledSoundSoft
 	}
-}
-
-type Analytics struct {
-	AnalyticsID  uuid.UUID `json:"analyticsID"`
-	LastPingTime time.Time `json:"lastPingTime"`
 }
 
 // AudioEffectsPreferences stores persisted audio effects settings
@@ -91,7 +85,6 @@ type UIPreferences struct {
 	Volume                      VolumePreferences       `json:"volume"`
 	OSKHelper                   OSKHelperPreferences    `json:"oskHelper"`
 	UpdateNotifiedAndIgnored    string                  `json:"updateNotifiedAndIgnored"`
-	Analytics                   Analytics               `json:"analytics"`
 }
 
 var (
@@ -144,10 +137,6 @@ func loadUIPreferences() {
 			DismissAfter:      1000,
 			MonitorIndex:      0,
 			ClickOverlayShowsApp: true,
-		},
-		Analytics: Analytics{
-			AnalyticsID:  uuid.New(),
-			LastPingTime: time.Time{},
 		},
 	}
 
@@ -585,34 +574,6 @@ func SetUpdateNotifiedAndIgnored(updateNotifiedAndIgnored string) error {
 	uiPrefsLock.Unlock()
 
 	return saveUIPreferences()
-}
-
-func UpdateAnalyticsLastPingTime() error {
-	uiPrefsLock.Lock()
-	uiPrefs.Analytics.LastPingTime = time.Now()
-	uiPrefsLock.Unlock()
-
-	return saveUIPreferences()
-}
-
-func GetAnalyticsID() string {
-	uiPrefsLock.RLock()
-	defer uiPrefsLock.RUnlock()
-
-	if uiPrefs == nil {
-		return ""
-	}
-	return uiPrefs.Analytics.AnalyticsID.String()
-}
-
-func GetAnalyticsLastPingTimeMS() int64 {
-	uiPrefsLock.RLock()
-	defer uiPrefsLock.RUnlock()
-
-	if uiPrefs == nil {
-		return 0
-	}
-	return uiPrefs.Analytics.LastPingTime.Unix() * 1000 // Convert to milliseconds
 }
 
 // ApplyOSKHelperFromPreferences applies the saved OSK Helper settings to the application.

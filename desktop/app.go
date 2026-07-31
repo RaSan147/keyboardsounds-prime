@@ -98,18 +98,6 @@ func (a *App) OpenMacOSInputMonitoringSettings() error {
 	return app.OpenInputMonitoringSystemSettings()
 }
 
-func (a *App) GetAnalyticsID() string {
-	return app.GetAnalyticsID()
-}
-
-func (a *App) GetAnalyticsLastPingTimeMS() int64 {
-	return app.GetAnalyticsLastPingTimeMS()
-}
-
-func (a *App) UpdateAnalyticsLastPingTime() error {
-	return app.UpdateAnalyticsLastPingTime()
-}
-
 // CloseApplication exits the app completely. Used when changing settings that
 // require a restart (e.g., custom title bar toggle). The user must start the
 // app again manually.

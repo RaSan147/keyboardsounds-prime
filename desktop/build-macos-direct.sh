@@ -96,8 +96,9 @@ trap restore_wails_json EXIT
 )
 
 BUILD_DIR="${SCRIPT_DIR}/build/bin"
-APP="${BUILD_DIR}/Keyboard Sounds Pro.app"
-DMG_PATH="${BUILD_DIR}/Keyboard-Sounds-Pro-${VERSION}.dmg"
+APP_NAME="$(jq -r '.outputfilename' "${SCRIPT_DIR}/wails.json")"
+APP="${BUILD_DIR}/${APP_NAME}.app"
+DMG_PATH="${BUILD_DIR}/Keyboard-Sounds-Prime-${VERSION}.dmg"
 
 if [[ ! -d "$APP" ]]; then
   echo "error: application bundle not found: $APP" >&2
@@ -130,7 +131,7 @@ cp -R "$APP" "$STAGE/"
 ln -sf /Applications "$STAGE/Applications"
 
 rm -f "$DMG_PATH"
-hdiutil create -volname "Keyboard Sounds Pro ${VERSION}" -srcfolder "$STAGE" -ov -format UDZO -fs HFS+ "$DMG_PATH"
+hdiutil create -volname "Keyboard Sounds Prime ${VERSION}" -srcfolder "$STAGE" -ov -format UDZO -fs HFS+ "$DMG_PATH"
 rm -rf "$STAGE"
 
 codesign --timestamp --sign "$DEVELOPER_ID_APPLICATION" -v "$DMG_PATH"

@@ -13,7 +13,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/samber/lo"
-	"gopkg.in/yaml.v2"
+	"gopkg.in/yaml.v3"
 )
 
 var (

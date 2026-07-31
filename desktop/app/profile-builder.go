@@ -14,7 +14,7 @@ import (
 	"github.com/RaSan147/keyboardsounds-prime/backend/audio"
 	"github.com/RaSan147/keyboardsounds-prime/backend/profile"
 	"github.com/wailsapp/wails/v2/pkg/runtime"
-	"gopkg.in/yaml.v2"
+	"gopkg.in/yaml.v3"
 )
 
 // ProfileBuilder is the Wails binding for the profile builder UI
