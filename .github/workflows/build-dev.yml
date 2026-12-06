@@ -1,12 +1,7 @@
 name: Build Dev
 
 on:
-  push:
-    branches:
-      - dev
-    paths:
-      - "desktop/**"
-      - ".github/**"
+  workflow_dispatch:
 
 permissions:
   contents: read
