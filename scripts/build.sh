@@ -15,4 +15,10 @@ fi
 npm run build
 
 cd "$ROOT/desktop"
-exec wails build "$@"
+wails build "$@"
+
+# Ensure bundled-profiles are placed next to the executable in desktop/build/bin for standalone/local runs
+if [[ -d "$ROOT/desktop/build/bin" ]]; then
+  echo "==> copying bundled-profiles to build output directory"
+  cp -r "$ROOT/desktop/bundled-profiles" "$ROOT/desktop/build/bin/"
+fi

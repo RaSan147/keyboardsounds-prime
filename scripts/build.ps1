@@ -39,4 +39,11 @@ try {
     Pop-Location
 }
 
+# Ensure bundled-profiles are placed next to the executable in desktop/build/bin for standalone/local runs
+$binDir = Join-Path $desktop "build\bin"
+if (Test-Path $binDir) {
+    Write-Host "==> copying bundled-profiles to build output directory"
+    Copy-Item -Path (Join-Path $desktop "bundled-profiles") -Destination (Join-Path $binDir "bundled-profiles") -Recurse -Force
+}
+
 Write-Host "Done."
