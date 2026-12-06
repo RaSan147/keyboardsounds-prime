@@ -12,6 +12,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Ensure build scripts are executable
         run: chmod +x scripts/build-deb.sh scripts/build-rpm.sh
@@ -43,8 +45,10 @@ jobs:
       - name: Set build version
         id: version
         run: |
+          tag="$(git describe --tags --match 'desktop/v*' --abbrev=0)"
+          base_version="${tag#desktop/v}"
           short_sha="${GITHUB_SHA:0:7}"
-          version="dev.${GITHUB_RUN_NUMBER}.${short_sha}"
+          version="${base_version}.dev.${GITHUB_RUN_NUMBER}.${short_sha}"
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - name: Build Debian package
@@ -65,6 +69,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Ensure build scripts are executable
         run: chmod +x scripts/build-deb.sh scripts/build-rpm.sh
@@ -96,8 +102,10 @@ jobs:
       - name: Set build version
         id: version
         run: |
+          tag="$(git describe --tags --match 'desktop/v*' --abbrev=0)"
+          base_version="${tag#desktop/v}"
           short_sha="${GITHUB_SHA:0:7}"
-          version="dev.${GITHUB_RUN_NUMBER}.${short_sha}"
+          version="${base_version}.dev.${GITHUB_RUN_NUMBER}.${short_sha}"
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - name: Build RPM package
