@@ -13,6 +13,9 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - name: Ensure build scripts are executable
+        run: chmod +x scripts/build-deb.sh scripts/build-rpm.sh
+
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
@@ -62,6 +65,9 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+
+      - name: Ensure build scripts are executable
+        run: chmod +x scripts/build-deb.sh scripts/build-rpm.sh
 
       - name: Set up Go
         uses: actions/setup-go@v5
